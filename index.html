@@ -1,0 +1,3723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism — Multimodal Affective & Psychological Studio v3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-deep: #040b07;
+        --bg-panel: rgba(10, 26, 18, 0.86);
+        --bg-card: rgba(14, 34, 23, 0.76);
+        --border-subtle: rgba(167, 243, 208, 0.1);
+        --border-glow: rgba(52, 211, 153, 0.42);
+        --text-main: #ecfdf5;
+        --text-muted: #86b8a2;
+        --accent-cyan: #34d399;
+        --accent-indigo: #14b8a6;
+        --accent-emerald: #10b981;
+        --accent-amber: #f59e0b;
+        --accent-rose: #f43f5e;
+        --accent-violet: #4ade80;
+        --card-shadow: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(52, 211, 153, 0.28) #040b07;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #040b07; }
+    ::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(52, 211, 153, 0.5); }
+    body {
+        background-color: var(--bg-deep);
+        color: var(--text-main);
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+    }
+    .mono, .stat-val, .domain-score, .strip-val, .score-num, .pill-stat {
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* STEP TRANSITION ARCHITECTURE */
+    .step-view {
+        display: none;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .step-view.active {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ================= STEP 1: TWO-SECTION LAUNCH PORTAL ================= */
+    .portal-shell {
+        position: relative;
+        min-height: 100dvh;
+        width: 100%;
+        padding: clamp(12px, 2.5vh, 28px) clamp(16px, 3.5vw, 48px);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr;
+        gap: clamp(8px, 2vh, 24px) 0;
+        align-items: center;
+        background-color: var(--bg-deep);
+        animation: prismCenterFadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .portal-shell::after {
+        content: "";
+        position: absolute;
+        top: 18%;
+        bottom: 10%;
+        left: 50%;
+        width: 1px;
+        background: linear-gradient(to bottom, transparent, rgba(110, 231, 183, 0.16) 25%, rgba(52, 211, 153, 0.2) 50%, rgba(110, 231, 183, 0.16) 75%, transparent);
+        pointer-events: none;
+        animation: prismCenterFadeIn 1.1s ease 0.15s both;
+    }
+    .portal-brand-center {
+        grid-column: 1 / -1;
+        z-index: 5;
+        text-align: center;
+        padding-top: clamp(18px, 4.5vh, 44px);
+        margin-bottom: clamp(4px, 1vh, 10px);
+        animation: prismBrandFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .portal-brand-wordmark {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: clamp(22px, min(4vw, 5vh), 46px);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: clamp(0.1em, 0.22vw, 0.22em);
+        background: linear-gradient(90deg, #d1fae5 0%, #34d399 45%, #6ee7b7 75%, #d1fae5 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: prismBrandShimmer 6s linear infinite;
+    }
+    @keyframes prismBrandFadeIn {
+        from { opacity: 0; transform: translateY(-8px); letter-spacing: 0.3em; }
+        to { opacity: 1; transform: translateY(0); letter-spacing: clamp(0.1em, 0.22vw, 0.22em); }
+    }
+    @keyframes prismBrandShimmer {
+        0% { background-position: 0% center; }
+        100% { background-position: 200% center; }
+    }
+    @media (max-width: 900px) {
+        .portal-shell {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto auto 1fr;
+            align-content: center;
+            padding: clamp(10px, 2vh, 20px) clamp(14px, 4vw, 28px);
+            gap: clamp(6px, 1.5vh, 14px);
+        }
+        .portal-shell::after { display: none; }
+        .portal-showcase { padding: 4px 8px !important; }
+        .portal-illus { max-width: min(240px, 55vw) !important; max-height: clamp(100px, 22vh, 200px) !important; }
+        .portal-auth-panel { padding: 12px 4px 8px !important; border-top: 1px solid var(--border-subtle); align-items: flex-start !important; }
+    }
+    @media (max-height: 460px) {
+        .portal-showcase { display: none; }
+        .portal-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+        .portal-shell::after { display: none; }
+        .portal-auth-panel { border-top: none !important; padding: 6px 12px !important; }
+    }
+    @keyframes prismCenterFadeIn {
+        from { opacity: 0; transform: scale(0.985); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes prismScan {
+        0%, 100% { transform: translateY(38px); opacity: 0.15; }
+        50% { transform: translateY(216px); opacity: 0.95; }
+    }
+    @keyframes prismSpinSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    @keyframes prismSpinReverse {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+    }
+    @keyframes prismNodePulse {
+        0%, 100% { opacity: 0.4; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.22); }
+    }
+    .portal-showcase {
+        padding: clamp(8px, 2vh, 20px) clamp(16px, 3vw, 40px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    .portal-showcase .brand-mark {
+        align-self: flex-start;
+    }
+    .portal-illus-wrap {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .portal-illus {
+        width: 100%;
+        max-width: min(440px, 38vw);
+        max-height: clamp(160px, 46vh, 420px);
+        height: auto;
+        filter: drop-shadow(0 0 36px rgba(52, 211, 153, 0.2));
+    }
+    .prism-ring-spin {
+        transform-origin: 160px 130px;
+        animation: prismSpinSlow 28s linear infinite;
+    }
+    .prism-ring-reverse {
+        transform-origin: 160px 130px;
+        animation: prismSpinReverse 36s linear infinite;
+    }
+    .prism-scan-beam {
+        animation: prismScan 3.4s ease-in-out infinite;
+    }
+    .prism-node {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: prismNodePulse 2.6s ease-in-out infinite;
+    }
+    .prism-node-d1 { animation-delay: 0.4s; }
+    .prism-node-d2 { animation-delay: 0.9s; }
+    .prism-node-d3 { animation-delay: 1.4s; }
+    .portal-auth-panel {
+        padding: clamp(8px, 2vh, 20px) clamp(16px, 3.5vw, 48px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .portal-form-box {
+        width: 100%;
+        max-width: min(410px, 100%);
+        background: rgba(10, 26, 18, 0.76);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(52, 211, 153, 0.16);
+        border-radius: 20px;
+        padding: clamp(18px, 2.8vh, 30px) clamp(18px, 2.5vw, 30px);
+        box-shadow: var(--card-shadow);
+    }
+    .portal-form-title {
+        font-size: clamp(17px, 2.2vh, 21px);
+        font-weight: 800;
+        letter-spacing: -0.4px;
+        color: var(--text-main);
+        margin-bottom: 4px;
+    }
+    .portal-form-sub {
+        font-size: clamp(12px, 1.5vh, 13.5px);
+        color: var(--text-muted);
+        margin-bottom: clamp(10px, 2.2vh, 24px);
+    }
+    .brand-mark {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .brand-icon {
+        width: 40px; height: 40px;
+        border-radius: 11px;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 500; margin-top: 1px; }
+
+    .form-group { margin-bottom: clamp(8px, 1.8vh, 18px); }
+    .form-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+    .form-input {
+        width: 100%;
+        padding: clamp(9px, 1.4vh, 13px) 14px;
+        background: rgba(11, 29, 20, 0.7);
+        border: 1px solid var(--border-subtle);
+        border-radius: 11px;
+        color: var(--text-main);
+        font-size: clamp(13px, 1.6vh, 14px);
+        font-family: inherit;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+    }
+    .form-input:focus {
+        border-color: var(--accent-cyan);
+        box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
+    }
+    .custom-select {
+        position: relative;
+        width: 100%;
+    }
+    .custom-select-trigger {
+        width: 100%;
+        padding: clamp(9px, 1.4vh, 13px) 14px;
+        background: rgba(11, 29, 20, 0.7);
+        border: 1px solid var(--border-subtle);
+        border-radius: 11px;
+        color: var(--text-main);
+        font-size: clamp(13px, 1.6vh, 14px);
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .custom-select-trigger:hover,
+    .custom-select.is-open .custom-select-trigger {
+        border-color: var(--accent-cyan);
+        background: rgba(14, 34, 23, 0.9);
+    }
+    .custom-select-chevron {
+        width: 16px;
+        height: 16px;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        transition: transform 0.22s ease;
+    }
+    .custom-select.is-open .custom-select-chevron {
+        transform: rotate(180deg);
+        color: var(--accent-cyan);
+    }
+    .custom-select-menu {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 6px);
+        background: #081810;
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        border-radius: 12px;
+        padding: 6px;
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        z-index: 30;
+    }
+    .custom-select.is-open .custom-select-menu {
+        display: flex;
+    }
+    .custom-select-option {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: var(--text-main);
+        font-size: 13px;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .custom-select-option:hover {
+        background: rgba(52, 211, 153, 0.12);
+    }
+    .custom-select-option.is-selected {
+        background: rgba(16, 185, 129, 0.18);
+        color: #6ee7b7;
+        font-weight: 700;
+    }
+    .custom-select-sub {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+    .btn-primary {
+        width: 100%;
+        padding: clamp(10px, 1.5vh, 14px) 18px;
+        margin-top: 4px;
+        background: linear-gradient(135deg, #34d399, #10b981);
+        color: #040b07;
+        font-weight: 800;
+        font-size: clamp(13px, 1.6vh, 14px);
+        border: none;
+        border-radius: 11px;
+        cursor: pointer;
+        transition: transform 0.16s ease, filter 0.16s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.04);
+    }
+    .btn-primary:active {
+        transform: translateY(0) scale(0.985);
+    }
+    .portal-note {
+        margin-top: clamp(8px, 1.5vh, 14px);
+        font-size: clamp(11px, 1.3vh, 12px);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    /* ================= STEP 2: LIVE 60FPS MULTIMODAL STUDIO ================= */
+    .studio-container {
+        width: 100%;
+        max-width: 100%;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding: clamp(8px, 1.4vh, 14px) clamp(12px, 1.6vw, 18px);
+    }
+    .studio-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--bg-panel);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border-subtle);
+        padding: 10px 16px;
+        border-radius: 16px;
+        margin-bottom: clamp(8px, 1.2vh, 14px);
+        flex-wrap: wrap;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+    .topbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .topbar-brand-title {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        letter-spacing: -0.3px;
+        color: var(--text-main);
+    }
+    .student-badge {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .avatar-circle {
+        width: 38px; height: 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 15px;
+    }
+    .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .pill-stat {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: rgba(11, 29, 20, 0.9);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+    }
+    .btn-action {
+        padding: 8px 14px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-weight: 700;
+        border: 1px solid var(--border-subtle);
+        background: rgba(18, 46, 31, 0.8);
+        color: var(--text-main);
+        cursor: pointer;
+        transition: 0.18s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-action:hover { border-color: var(--accent-cyan); background: rgba(52, 211, 153, 0.16); }
+    .btn-action svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex-shrink: 0;
+    }
+    .btn-finish {
+        background: #10b981;
+        border: none;
+        color: #040b07;
+    }
+    .btn-finish:hover { transform: translateY(-1px); background: #34d399; }
+
+    .studio-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: clamp(10px, 1.4vh, 16px);
+        align-items: stretch;
+        min-width: 0;
+        min-height: 0;
+    }
+    .studio-grid > *,
+    .portal-shell > *,
+    .report-hero-row > *,
+    .report-main-grid > *,
+    .domains-grid > *,
+    .summary-strip > *,
+    .report-grid-4 > *,
+    .grid-3 > *,
+    .prob-grid > *,
+    .organ-grid > * {
+        min-width: 0;
+    }
+    @media (min-width: 1151px) {
+        .studio-container {
+            height: 100dvh;
+            max-height: 100dvh;
+            overflow: hidden;
+        }
+        .viewport-card {
+            min-height: 0;
+            padding: clamp(10px, 1.4vh, 16px);
+        }
+        .canvas-stage {
+            flex: 1;
+            min-height: 0;
+            aspect-ratio: auto !important;
+        }
+        .camera-dock {
+            flex: 0 0 auto !important;
+            margin-top: clamp(6px, 1vh, 12px) !important;
+            gap: clamp(6px, 0.9vh, 10px) !important;
+        }
+        .telemetry-stack {
+            min-height: 0;
+            gap: clamp(8px, 1.1vh, 12px) !important;
+            overflow: hidden;
+        }
+        .telemetry-stack .card-panel {
+            min-height: 0;
+            padding: clamp(8px, 1.2vh, 14px) clamp(10px, 1.3vw, 16px) !important;
+            gap: clamp(4px, 0.8vh, 10px) !important;
+        }
+        .prob-grid {
+            gap: clamp(6px, 1vh, 14px) clamp(10px, 1.4vw, 18px) !important;
+        }
+        .organ-grid {
+            gap: clamp(6px, 0.9vh, 10px) !important;
+        }
+        .organ-card {
+            padding: clamp(6px, 0.9vh, 12px) clamp(8px, 1vw, 14px) !important;
+        }
+        .stat-cell {
+            padding: clamp(6px, 0.8vh, 9px) 10px !important;
+        }
+    }
+    @media (max-width: 1150px) { .studio-grid { grid-template-columns: 1fr; } }
+
+    /* Left Viewport Card */
+    .viewport-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .canvas-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16/10;
+        background: #020704;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+    video { display: none; }
+    #visionCanvas {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+    }
+    .hud-overlay-top {
+        position: absolute;
+        top: 10px; left: 10px; right: 10px;
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 10;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .hud-chip {
+        background: rgba(4, 11, 7, 0.85);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.12);
+        padding: 5px 10px;
+        border-radius: 7px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: #d1fae5;
+    }
+    .hud-state-banner {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(11, 29, 20, 0.55);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        font-weight: 600;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .banner-danger { border-color: rgba(132, 204, 22, 0.45) !important; background: rgba(101, 163, 13, 0.14) !important; color: #d9f99d !important; }
+    .banner-warn { border-color: rgba(163, 230, 53, 0.4) !important; background: rgba(132, 204, 22, 0.12) !important; color: #bef264 !important; }
+
+    /* Camera Control & Status Dock */
+    .camera-dock {
+        flex: 1;
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .camera-dock-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+    }
+    .camera-dock-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* Right Telemetry Column */
+    .telemetry-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: 100%;
+    }
+    .card-panel {
+        background: var(--bg-panel);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: var(--card-shadow);
+        contain: layout style;
+        transition: border-color 0.2s ease;
+    }
+    .card-panel:hover {
+        border-color: rgba(52, 211, 153, 0.22);
+    }
+    .telemetry-stack .card-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .card-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0;
+    }
+    .card-heading {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+    }
+    .tag {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 5px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+    .tag-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .tag-amber { background: rgba(163, 230, 53, 0.14); color: #bef264; border: 1px solid rgba(163, 230, 53, 0.36); }
+    .tag-rose { background: rgba(132, 204, 22, 0.16); color: #d9f99d; border: 1px solid rgba(132, 204, 22, 0.38); }
+    .tag-slate { background: rgba(110, 231, 183, 0.14); color: #a7f3d0; border: 1px solid rgba(110, 231, 183, 0.3); }
+
+    /* Stat grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-cell {
+        background: rgba(11, 29, 20, 0.65);
+        border: 1px solid var(--border-subtle);
+        border-radius: 9px;
+        padding: 9px 11px;
+    }
+    .stat-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #689681; }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--text-main); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+    .stat-sub { font-size: 10.5px; font-weight: 600; color: #86b8a2; margin-top: 1px; }
+
+    /* Meter row */
+    .meter-row { margin-top: 0; }
+    .meter-label { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .meter-track { width: 100%; height: 6px; background: rgba(167, 243, 208, 0.08); border-radius: 99px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease; will-change: width; }
+
+    /* 6 Affect Probabilities */
+    .prob-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 20px;
+        align-content: stretch;
+        align-items: center;
+    }
+    .prob-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12.5px;
+    }
+    .prob-icon-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+    .prob-icon-badge svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+    }
+    .prob-content {
+        flex: 1;
+        min-width: 0;
+    }
+    .prob-row { display: flex; justify-content: space-between; margin-bottom: 5px; color: var(--text-muted); font-size: 12.5px; font-weight: 600; }
+    .prob-item .meter-track { height: 8px; }
+
+    /* 6-Organ Micro-Analysis Grid */
+    .organ-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        align-content: stretch;
+    }
+    .organ-card {
+        background: rgba(11, 29, 20, 0.68);
+        border: 1px solid rgba(110, 231, 183, 0.12);
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        contain: layout style;
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .organ-card:hover {
+        border-color: rgba(52, 211, 153, 0.28);
+        background: rgba(14, 36, 24, 0.8);
+    }
+    .organ-title {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-muted);
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+    }
+    .organ-main-val {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+    .organ-sub-detail {
+        display: none;
+        line-height: 1.35;
+    }
+
+    /* ================= STEP 3: MODERN ONE-PAGE REPORT CARD ================= */
+    .report-wrapper {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: clamp(18px, 2.5vh, 28px) clamp(16px, 2.5vw, 30px) 36px;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+    .report-header-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 18px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        box-shadow: var(--card-shadow);
+    }
+    .report-hero-row {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 16px;
+    }
+    @media (max-width: 1024px) { .report-hero-row { grid-template-columns: 1fr; } }
+
+    .score-hero-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        box-shadow: var(--card-shadow);
+    }
+    .gain-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 7px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        color: #6ee7b7;
+    }
+    .score-ring-wrap {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .score-ring-svg {
+        width: 84px;
+        height: 84px;
+        transform: rotate(-90deg);
+    }
+    .score-ring-bg {
+        fill: none;
+        stroke: rgba(110, 231, 183, 0.14);
+        stroke-width: 7;
+    }
+    .score-ring-fill {
+        fill: none;
+        stroke: #10b981;
+        stroke-width: 7;
+        stroke-linecap: round;
+        stroke-dasharray: 226.19;
+        stroke-dashoffset: 11;
+        transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+    .score-ring-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+    }
+    .score-num { font-size: 21px; font-weight: 800; line-height: 1; color: var(--text-main); }
+    .score-den { font-size: 9.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    /* Summary Strip */
+    .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        background: var(--bg-panel);
+        padding: 16px 18px;
+        border-radius: 16px;
+        border: 1px solid var(--border-subtle);
+        align-content: center;
+        box-shadow: var(--card-shadow);
+    }
+    .strip-item {
+        background: rgba(11, 29, 20, 0.62);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 10px 12px;
+        text-align: center;
+    }
+    .strip-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+    .strip-val { font-size: 14px; font-weight: 800; color: var(--text-main); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+
+    .report-main-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+    }
+    @media (max-width: 1024px) { .report-main-grid { grid-template-columns: 1fr; } }
+
+    .report-right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+    }
+    #timelineChartCanvas {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* 6 Clinical Domains Grid */
+    .domains-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        flex: 1;
+        grid-auto-rows: 1fr;
+    }
+    @media (max-width: 700px) { .domains-grid { grid-template-columns: 1fr; } }
+    .domain-card {
+        background: rgba(11, 29, 20, 0.62);
+        border: 1px solid var(--border-subtle);
+        border-radius: 13px;
+        padding: 15px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 9px;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .domain-card.is-bottleneck {
+        border-color: rgba(245, 158, 11, 0.42);
+        border-left: 3px solid #f59e0b;
+        background: rgba(34, 24, 10, 0.45);
+    }
+    .domain-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .domain-name { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+    .domain-score { font-size: 14.5px; font-weight: 800; color: var(--text-main); font-family: 'JetBrains Mono', monospace; }
+    .domain-meta { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    /* Section Cards */
+    .report-section-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 20px 22px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--card-shadow);
+    }
+    .section-heading {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: var(--accent-cyan);
+        margin-bottom: 14px;
+    }
+
+    .teacher-box {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 20px 22px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: var(--card-shadow);
+    }
+    .teacher-title { font-size: 11px; font-weight: 800; color: #34d399; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+    .teacher-text { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 4px; }
+    .improve-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .improve-item {
+        background: rgba(6, 20, 13, 0.74);
+        border: 1px solid rgba(52, 211, 153, 0.16);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .improve-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #ecfdf5;
+    }
+    .improve-targets {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        color: #6ee7b7;
+    }
+    .improve-step {
+        font-size: 11.5px;
+        color: #a7f3d0;
+        line-height: 1.4;
+    }
+
+    /* Vision Loading Overlay (prevents "frozen" look while WASM/GPU warms up) */
+    .vision-loading-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: rgba(4, 11, 7, 0.72);
+        backdrop-filter: blur(6px);
+        z-index: 8;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+    }
+    .vision-loading-overlay.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+    .vision-spinner {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 3px solid rgba(52, 211, 153, 0.2);
+        border-top-color: #34d399;
+        animation: prismSpinSlow 0.85s linear infinite;
+    }
+    .vision-loading-text {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #d1fae5;
+        letter-spacing: 0.3px;
+    }
+
+    /* Step 4: Dedicated Improvement Plan Page */
+    .plan-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    @media (max-width: 860px) { .plan-grid-2 { grid-template-columns: 1fr; } }
+    .plan-card-lg {
+        background: var(--bg-panel);
+        border: 1px solid rgba(52, 211, 153, 0.2);
+        border-radius: 16px;
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: var(--card-shadow);
+    }
+    .plan-card-lg.is-priority {
+        border-left: 4px solid #f59e0b;
+    }
+    .plan-target-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .plan-metric-box {
+        background: rgba(6, 20, 13, 0.76);
+        border: 1px solid rgba(52, 211, 153, 0.14);
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+    .plan-metric-lbl {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+    }
+    .plan-metric-val {
+        margin-top: 3px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #ecfdf5;
+    }
+    .plan-rhythm-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    @media (max-width: 760px) { .plan-rhythm-grid { grid-template-columns: 1fr; } }
+    .plan-checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .plan-check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px 16px;
+        border-radius: 12px;
+        background: rgba(11, 29, 20, 0.62);
+        border: 1px solid var(--border-subtle);
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--text-main);
+        cursor: pointer;
+        transition: border-color 0.2s, opacity 0.2s;
+    }
+    .plan-check-item:hover {
+        border-color: rgba(52, 211, 153, 0.35);
+    }
+    .plan-check-item:has(input:checked) {
+        opacity: 0.6;
+        text-decoration: line-through;
+    }
+    .plan-check-item input {
+        margin-top: 3px;
+        accent-color: #10b981;
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+    .pilot-feedback-bar {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 18px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        box-shadow: var(--card-shadow);
+    }
+
+    /* Collapsible Detailed Sensor Breakdown */
+    .report-more {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 12px 18px;
+    }
+    .report-more-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .report-more-title {
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+    }
+    .report-more-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 112px;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(11, 29, 20, 0.65);
+        color: var(--accent-cyan);
+        font-size: 11.5px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+    }
+    .report-more-btn:hover {
+        background: rgba(52, 211, 153, 0.14);
+        border-color: rgba(52, 211, 153, 0.4);
+    }
+    .report-more-btn svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .report-more.is-open .report-more-btn svg {
+        transform: rotate(180deg);
+    }
+    .report-more-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        margin-top: 0;
+        transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, margin-top 0.32s ease;
+    }
+    .report-more.is-open .report-more-body {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        margin-top: 12px;
+    }
+    .report-more-inner {
+        overflow: hidden;
+        min-height: 0;
+    }
+    .report-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+    @media (max-width: 900px) { .report-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) {
+        .studio-container { padding: 10px 12px; }
+        .studio-topbar { padding: 10px 12px; }
+        .report-wrapper { padding: 12px 12px 20px; }
+        .report-header-card, .score-hero-card, .report-section-card { padding: 12px 14px; }
+        .prob-grid, .organ-grid { grid-template-columns: 1fr; gap: 10px; }
+        .score-hero-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .portal-brand-wordmark { font-size: clamp(24px, 7vw, 36px); letter-spacing: 0.12em; }
+    }
+    @media (max-width: 520px) {
+        .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        .summary-strip { grid-template-columns: repeat(2, 1fr); }
+        .report-grid-4 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 380px) {
+        .grid-3 { grid-template-columns: 1fr; }
+    }
+    .organ-report-box {
+        background: rgba(11, 29, 20, 0.6);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 12px;
+    }
+    .organ-report-box h4 { font-size: 12px; color: #d1fae5; margin-bottom: 4px; }
+    .organ-report-box p { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
+
+    /* PRINT STYLES FOR OFFICIAL DOWNLOADABLE PDF REPORT CARD */
+    @page {
+        size: auto;
+        margin: 12mm;
+        background: #040b07;
+    }
+    @media print {
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        html, body {
+            background: #040b07 !important;
+            color: #ecfdf5 !important;
+        }
+        .no-print { display: none !important; }
+        .report-wrapper { padding: 0 !important; max-width: 100% !important; }
+        .report-header-card, .report-section-card, .organ-report-box, .domain-card, .summary-strip, .score-hero-card, .teacher-box, .report-more {
+            background: #0a1a12 !important;
+            border: 1px solid rgba(52, 211, 153, 0.24) !important;
+            color: #ecfdf5 !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+        .section-heading { color: #34d399 !important; }
+        .organ-report-box h4, .domain-name, .strip-val, .domain-score, .score-num { color: #ecfdf5 !important; }
+        .organ-report-box p, .brand-sub, .strip-lbl, .domain-meta { color: #86b8a2 !important; }
+        .teacher-title { color: #34d399 !important; }
+        .teacher-text { color: #d1fae5 !important; }
+    }
+
+    /* OPENING INTRO ANIMATION */
+    .intro-view {
+        position: fixed; z-index: 1400; inset: 0; display: none; place-items: center;
+        width: 100%; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate;
+        background-color: var(--bg-deep);
+        opacity: 1; transform: none; transition: opacity .72s cubic-bezier(.64, 0, .28, 1);
+    }
+    .intro-view.active { display: grid; opacity: 1; transform: none; animation: none; }
+    .intro-view.is-leaving { opacity: 0; pointer-events: none; }
+    .prism-opening {
+        position: absolute; top: 50%; left: 50%; display: block;
+        width: min(1080px, 112vw); max-height: 84svh; height: auto; overflow: visible;
+        transform: translate(-50%, -50%) scale(1);
+        transition: transform .72s cubic-bezier(.4, 0, .2, 1), opacity .72s cubic-bezier(.64, 0, .28, 1);
+    }
+    .intro-view.is-leaving .prism-opening { opacity: 0; transform: translate(-50%, -50%) scale(1.035); }
+    .opening-aura { opacity: .28; animation: aura-breathe 3.4s ease-in-out both; }
+    .incident-glow, .incident-core { stroke-dasharray: 700; stroke-dashoffset: 700; opacity: 0; animation: incident-arrive .92s .08s cubic-bezier(.16, .82, .32, 1) forwards; }
+    .prism-halo { opacity: 0; animation: halo-arrive .9s .55s ease-out forwards; }
+    .prism-glass { opacity: 0; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 8px 24px rgba(173, 229, 190, .12)); animation: prism-form .78s .58s cubic-bezier(.2, .8, .25, 1) forwards; }
+    .spectrum-ray path { stroke-dasharray: 600; stroke-dashoffset: 600; opacity: 0; animation: spectrum-emerge .95s var(--ray-delay) cubic-bezier(.18, .75, .32, 1) forwards; }
+    .spectrum-ray .ray-glow { filter: blur(8px); }
+    .split-glint { opacity: 0; transform-box: fill-box; transform-origin: center; animation: split-flare 1s 1.12s ease-out forwards; }
+    .split-core { fill: #B9EBC5; filter: drop-shadow(0 0 8px rgba(255,253,245,.9)); opacity: 0; animation: split-core-on .5s 1.22s ease-out forwards; }
+    @keyframes aura-breathe { 0% { opacity: .12; transform: scale(.92); } 42% { opacity: .66; } 100% { opacity: .48; transform: scale(1); } }
+    @keyframes orbit-arrive { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+    @keyframes incident-arrive { 0% { stroke-dashoffset: 700; opacity: 0; } 18% { opacity: .68; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+    @keyframes halo-arrive { 0% { opacity: 0; } 55% { opacity: .8; } 100% { opacity: .34; } }
+    @keyframes prism-form { 0% { opacity: 0; transform: scale(.88) rotate(-1.2deg); } 70% { opacity: 1; transform: scale(1.025) rotate(.4deg); } 100% { opacity: .96; transform: scale(1) rotate(0); } }
+    @keyframes spectrum-emerge { 0% { stroke-dashoffset: 600; opacity: 0; } 18% { opacity: .9; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+    @keyframes split-flare { 0% { opacity: 0; transform: scale(.48); } 30% { opacity: .95; transform: scale(1.55); } 100% { opacity: .36; transform: scale(1); } }
+    @keyframes split-core-on { from { opacity: 0; } to { opacity: .92; } }
+    @media (prefers-reduced-motion: reduce) { .intro-view, .intro-view *, .intro-view.is-leaving .prism-opening { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section id="introView" class="step-view active intro-view" aria-hidden="true" inert>
+    <svg class="prism-opening" viewBox="0 0 1100 600" fill="none" role="img" aria-label="A single beam of light refracts through a prism into a spectrum" focusable="false">
+        <defs>
+            <radialGradient id="openingAura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 300) rotate(90) scale(264 520)">
+                <stop stop-color="#477D62" stop-opacity=".35"/><stop offset=".58" stop-color="#284D3D" stop-opacity=".12"/><stop offset="1" stop-color="#0B1715" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="incidentBeam" x1="0" y1="300" x2="440" y2="300" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#A7D7B4" stop-opacity="0"/><stop offset=".52" stop-color="#A7D7B4" stop-opacity=".22"/><stop offset=".94" stop-color="#B9EBC5" stop-opacity=".9"/><stop offset="1" stop-color="#E5F3E9"/>
+            </linearGradient>
+            <linearGradient id="prismGlass" x1="360" y1="150" x2="680" y2="460" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#A7D7B4" stop-opacity=".2"/><stop offset=".46" stop-color="#2B7A48" stop-opacity=".1"/><stop offset="1" stop-color="#36764A" stop-opacity=".08"/>
+            </linearGradient>
+            <linearGradient id="prismFacet" x1="435" y1="190" x2="615" y2="410" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#B9EBC5" stop-opacity=".24"/><stop offset=".55" stop-color="#75D58F" stop-opacity=".09"/><stop offset="1" stop-color="#36764A" stop-opacity=".14"/>
+            </linearGradient>
+            <radialGradient id="splitGlint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(600 300) rotate(90) scale(45)">
+                <stop stop-color="#B9EBC5" stop-opacity=".95"/><stop offset="1" stop-color="#B9EBC5" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="beamBloom" x="-30%" y="-80%" width="160%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>
+            <filter id="glassBloom" x="-40%" y="-25%" width="180%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="14"/></filter>
+            <linearGradient id="spectrumRed" x1="600" y1="300" x2="1080" y2="78" gradientUnits="userSpaceOnUse"><stop stop-color="#A7D7B4" stop-opacity=".96"/><stop offset=".2" stop-color="#2B7A48" stop-opacity=".88"/><stop offset="1" stop-color="#2B7A48" stop-opacity=".16"/></linearGradient>
+            <linearGradient id="spectrumOrange" x1="600" y1="300" x2="1080" y2="145" gradientUnits="userSpaceOnUse"><stop stop-color="#A7D7B4" stop-opacity=".96"/><stop offset=".2" stop-color="#36764A" stop-opacity=".88"/><stop offset="1" stop-color="#36764A" stop-opacity=".18"/></linearGradient>
+            <linearGradient id="spectrumYellow" x1="600" y1="300" x2="1080" y2="212" gradientUnits="userSpaceOnUse"><stop stop-color="#A7D7B4" stop-opacity=".96"/><stop offset=".2" stop-color="#55C878" stop-opacity=".9"/><stop offset="1" stop-color="#55C878" stop-opacity=".2"/></linearGradient>
+            <linearGradient id="spectrumGreen" x1="600" y1="300" x2="1080" y2="276" gradientUnits="userSpaceOnUse"><stop stop-color="#A7D7B4" stop-opacity=".96"/><stop offset=".2" stop-color="#75D58F" stop-opacity=".9"/><stop offset="1" stop-color="#75D58F" stop-opacity=".2"/></linearGradient>
+            <linearGradient id="spectrumCyan" x1="600" y1="300" x2="1080" y2="334" gradientUnits="userSpaceOnUse"><stop stop-color="#A7D7B4" stop-opacity=".96"/><stop offset=".2" stop-color="#B9EBC5" stop-opacity=".9"/><stop offset="1" stop-color="#B9EBC5" stop-opacity=".2"/></linearGradient>
+            <linearGradient id="spectrumBlue" x1="600" y1="300" x2="1080" y2="401" gradientUnits="userSpaceOnUse"><stop stop-color="#A7D7B4" stop-opacity=".96"/><stop offset=".2" stop-color="#75D58F" stop-opacity=".9"/><stop offset="1" stop-color="#75D58F" stop-opacity=".18"/></linearGradient>
+            <linearGradient id="spectrumViolet" x1="600" y1="300" x2="1080" y2="470" gradientUnits="userSpaceOnUse"><stop stop-color="#A7D7B4" stop-opacity=".96"/><stop offset=".2" stop-color="#1D5A35" stop-opacity=".9"/><stop offset="1" stop-color="#1D5A35" stop-opacity=".18"/></linearGradient>
+        </defs>
+        <ellipse class="opening-aura" cx="520" cy="300" rx="520" ry="264" fill="url(#openingAura)"/>
+        <path class="incident-glow" d="M-16 300H440" stroke="url(#incidentBeam)" stroke-width="30" stroke-linecap="round" filter="url(#beamBloom)"/>
+        <path class="incident-core" d="M-16 300H440" stroke="url(#incidentBeam)" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="prism-halo" d="M520 140 680 460H360L520 140Z" stroke="#B9E2C3" stroke-opacity=".42" stroke-width="17" filter="url(#glassBloom)"/>
+        <g class="prism-glass">
+            <path d="M520 140 680 460H360L520 140Z" fill="url(#prismGlass)" stroke="#B9EBC5" stroke-opacity=".76" stroke-width="1.5"/>
+            <path d="M520 140 440 300 520 460 600 300 520 140Z" fill="url(#prismFacet)" stroke="#75D58F" stroke-opacity=".5" stroke-width="1.1"/>
+            <path d="M520 140V460M440 300H600M600 300 680 460" stroke="#A7D7B4" stroke-opacity=".48" stroke-width="1"/>
+            <path d="M520 140 440 300 360 460M520 460 600 300" stroke="#A8C7A7" stroke-opacity=".34" stroke-width="1"/>
+        </g>
+        <g class="spectrum-ray ray-red" style="--ray-delay:1.12s"><path class="ray-glow" d="M600 300 1080 78" stroke="url(#spectrumRed)" stroke-width="18"/><path class="ray-core" d="M600 300 1080 78" stroke="url(#spectrumRed)" stroke-width="2.1"/></g>
+        <g class="spectrum-ray ray-orange" style="--ray-delay:1.19s"><path class="ray-glow" d="M600 300 1080 145" stroke="url(#spectrumOrange)" stroke-width="18"/><path class="ray-core" d="M600 300 1080 145" stroke="url(#spectrumOrange)" stroke-width="2.1"/></g>
+        <g class="spectrum-ray ray-yellow" style="--ray-delay:1.26s"><path class="ray-glow" d="M600 300 1080 212" stroke="url(#spectrumYellow)" stroke-width="18"/><path class="ray-core" d="M600 300 1080 212" stroke="url(#spectrumYellow)" stroke-width="2.1"/></g>
+        <g class="spectrum-ray ray-green" style="--ray-delay:1.33s"><path class="ray-glow" d="M600 300 1080 276" stroke="url(#spectrumGreen)" stroke-width="18"/><path class="ray-core" d="M600 300 1080 276" stroke="url(#spectrumGreen)" stroke-width="2.1"/></g>
+        <g class="spectrum-ray ray-cyan" style="--ray-delay:1.4s"><path class="ray-glow" d="M600 300 1080 334" stroke="url(#spectrumCyan)" stroke-width="18"/><path class="ray-core" d="M600 300 1080 334" stroke="url(#spectrumCyan)" stroke-width="2.1"/></g>
+        <g class="spectrum-ray ray-blue" style="--ray-delay:1.47s"><path class="ray-glow" d="M600 300 1080 401" stroke="url(#spectrumBlue)" stroke-width="18"/><path class="ray-core" d="M600 300 1080 401" stroke="url(#spectrumBlue)" stroke-width="2.1"/></g>
+        <g class="spectrum-ray ray-violet" style="--ray-delay:1.54s"><path class="ray-glow" d="M600 300 1080 470" stroke="url(#spectrumViolet)" stroke-width="18"/><path class="ray-core" d="M600 300 1080 470" stroke="url(#spectrumViolet)" stroke-width="2.1"/></g>
+        <circle class="split-glint" cx="600" cy="300" r="29" fill="url(#splitGlint)"/>
+        <circle class="split-core" cx="600" cy="300" r="3.5"/>
+    </svg>
+</section>
+
+<!-- ==================== STEP 1: STUDENT LOGIN & SESSION PORTAL ==================== -->
+<section id="step1View" class="step-view">
+    <div class="portal-shell">
+        <div class="portal-brand-center">
+            <div class="portal-brand-wordmark">PRISM</div>
+        </div>
+
+        <div class="portal-showcase">
+            <div class="portal-illus-wrap">
+                <!-- Highlighted Animated Face & Focus Scanner -->
+                <svg class="portal-illus" viewBox="0 0 320 260" fill="none" aria-hidden="true">
+                    <defs>
+                        <clipPath id="prismReticleClip">
+                            <circle cx="160" cy="130" r="94"/>
+                        </clipPath>
+                        <radialGradient id="prismCoreGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#34d399" stop-opacity="0.14"/>
+                            <stop offset="65%" stop-color="#14b8a6" stop-opacity="0.04"/>
+                            <stop offset="100%" stop-color="#040b07" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="prismScanGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#34d399" stop-opacity="0"/>
+                            <stop offset="50%" stop-color="#34d399" stop-opacity="1"/>
+                            <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Ambient Core Glow -->
+                    <circle cx="160" cy="130" r="112" fill="url(#prismCoreGlow)"/>
+
+                    <!-- Concentric Precision Rings -->
+                    <circle class="prism-ring-spin" cx="160" cy="130" r="108" stroke="rgba(52, 211, 153, 0.32)" stroke-width="1.2" stroke-dasharray="6 9"/>
+                    <circle class="prism-ring-reverse" cx="160" cy="130" r="94" stroke="rgba(20, 184, 166, 0.28)" stroke-width="1.1" stroke-dasharray="2 8"/>
+
+                    <!-- Corner Focus Brackets -->
+                    <path d="M48 54 V36 H66" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M254 36 H272 V54" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M48 206 V224 H66" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M254 224 H272 V206" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+
+                    <!-- Stylized Cranial & Eye Geometry -->
+                    <path d="M160 60 C124 60 104 88 104 128 C104 170 128 200 160 200 C192 200 216 170 216 128 C216 88 196 60 160 60 Z" stroke="rgba(209, 250, 229, 0.65)" stroke-width="1.8"/>
+                    <line x1="108" y1="126" x2="212" y2="126" stroke="rgba(52, 211, 153, 0.28)" stroke-width="1" stroke-dasharray="3 4"/>
+                    <line x1="160" y1="68" x2="160" y2="194" stroke="rgba(52, 211, 153, 0.22)" stroke-width="1" stroke-dasharray="3 4"/>
+
+                    <!-- Eye Arcs -->
+                    <path d="M122 122 Q137 111 152 122 Q137 133 122 122 Z" stroke="#34d399" stroke-width="1.8"/>
+                    <path d="M168 122 Q183 111 198 122 Q183 133 168 122 Z" stroke="#34d399" stroke-width="1.8"/>
+
+                    <!-- Landmark Nodes -->
+                    <circle class="prism-node" cx="137" cy="122" r="3.4" fill="#34d399"/>
+                    <circle class="prism-node prism-node-d1" cx="183" cy="122" r="3.4" fill="#34d399"/>
+                    <circle class="prism-node prism-node-d2" cx="160" cy="147" r="3" fill="#10b981"/>
+                    <circle class="prism-node prism-node-d3" cx="160" cy="190" r="3" fill="#10b981"/>
+                    <circle class="prism-node prism-node-d1" cx="106" cy="126" r="3" fill="#14b8a6"/>
+                    <circle class="prism-node prism-node-d2" cx="214" cy="126" r="3" fill="#14b8a6"/>
+
+                    <!-- Sweeping Scan Beam -->
+                    <g clip-path="url(#prismReticleClip)">
+                        <rect class="prism-scan-beam" x="60" y="0" width="200" height="3" fill="url(#prismScanGrad)"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <div class="portal-auth-panel">
+            <div class="portal-form-box">
+                <div class="portal-form-title">Lecture Session Setup</div>
+                <div class="portal-form-sub">Leave running beside your online lecture for a post-session self-insight report.</div>
+                <div class="form-group">
+                    <label class="form-label">Student Name</label>
+                    <input type="text" id="inputName" class="form-input" placeholder="e.g., Narendra Modi">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Lecture / Subject</label>
+                    <input type="text" id="inputId" class="form-input" placeholder="e.g., Online Lecture — Physics">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Session Mode</label>
+                    <input type="hidden" id="inputMode" value="Online Lecture">
+                    <div class="custom-select" id="sessionModeDropdown">
+                        <button type="button" class="custom-select-trigger" id="sessionModeTrigger" onclick="toggleSessionModeMenu(event)" aria-expanded="false">
+                            <span id="sessionModeLabel">Online Lecture (Self-Insight)</span>
+                            <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="custom-select-menu" role="listbox">
+                            <button type="button" class="custom-select-option is-selected" data-value="Online Lecture" onclick="selectSessionMode(this)">
+                                <span>Online Lecture (Self-Insight)</span>
+                                <span class="custom-select-sub">Default</span>
+                            </button>
+                            <button type="button" class="custom-select-option" data-value="Self-Study" onclick="selectSessionMode(this)">
+                                <span>Self-Study / Exam Prep</span>
+                                <span class="custom-select-sub">Deep Focus</span>
+                            </button>
+                            <button type="button" class="custom-select-option" data-value="Live Class" onclick="selectSessionMode(this)">
+                                <span>Live Classroom</span>
+                                <span class="custom-select-sub">Interactive</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="enterStudioBtn" class="btn-primary" onclick="startSession()">
+                    <span>Start Session</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+
+                <div class="portal-note">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>Runs locally in browser memory. Zero video saved.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== STEP 2: LIVE 60FPS RECORDING & OBSERVATION STUDIO ==================== -->
+<section id="step2View" class="step-view">
+    <div class="studio-container">
+        <!-- Top Navigation Bar -->
+        <div class="studio-topbar">
+            <div class="topbar-brand">
+                <span class="topbar-brand-title">PRISM</span>
+            </div>
+            <div class="topbar-actions">
+                <button id="finishSessionBtn" class="btn-action btn-finish" onclick="finishSession()">Complete & Generate Report Card →</button>
+            </div>
+        </div>
+
+        <div class="studio-grid">
+            <!-- LEFT: 60FPS VISION VIEWPORT & DOCK -->
+            <div class="viewport-card">
+                <div class="canvas-stage">
+                    <div class="hud-overlay-top">
+                        <div class="hud-chip" id="sessionTimerPill">00:00</div>
+                        <div class="hud-chip" id="fpsPill" style="color:#4ade80;">60 FPS</div>
+                    </div>
+                    <div class="vision-loading-overlay" id="visionLoadingOverlay">
+                        <div class="vision-spinner"></div>
+                        <div class="vision-loading-text" id="visionLoadingText">Warming up Vision AI (Face Mesh)...</div>
+                    </div>
+                    <video id="webcamVideo" autoplay playsinline></video>
+                    <canvas id="visionCanvas" width="960" height="600"></canvas>
+                </div>
+
+                <!-- Camera Status, Mood & Stress, User Info & Controls -->
+                <div class="camera-dock">
+                    <div class="hud-state-banner" id="liveBanner">
+                        <span id="liveBannerText">Starting camera & focus tracking...</span>
+                        <span id="liveHandTag" style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#34d399;">Hands: Clear</span>
+                    </div>
+
+                    <!-- Mood & Stress -->
+                    <div>
+                        <div class="card-header-row" style="margin-bottom:8px;">
+                            <span class="card-heading">Mood & Stress</span>
+                            <span id="moodStateBadge" class="tag tag-slate">CALM & RECEPTIVE</span>
+                        </div>
+                        <div class="grid-3">
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Smile</div>
+                                <div class="stat-val" id="smileVal" style="color:#34d399;">0%</div>
+                                <div class="stat-sub" id="smileLockSub">Neutral</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Brow Tension</div>
+                                <div class="stat-val" id="browStressVal">0%</div>
+                                <div class="stat-sub" id="jawSub">Jaw: 0%</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-lbl">Stress Level</div>
+                                <div class="stat-val" id="stressIndexVal">4%</div>
+                                <div class="stat-sub">Smile-Adjusted</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="camera-dock-bar">
+                        <div class="student-badge">
+                            <div class="avatar-circle" id="studentInitials">MH</div>
+                            <div>
+                                <div style="font-weight:700; font-size:15px;" id="displayStudentName">Narendra Modi</div>
+                                <div style="font-size:12px; color:var(--text-muted);" id="displayStudentMeta">Class 12 • Live</div>
+                            </div>
+                        </div>
+                        <div class="camera-dock-actions">
+                            <button id="noteModeBtn" class="btn-action" onclick="toggleNoteMode()" title="Pause gaze-drift & downward-tilt penalties while taking paper notes">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                <span>Notes Mode: OFF</span>
+                            </button>
+                            <button id="pipHudBtn" class="btn-action" onclick="openMiniHud()" title="Pop out a floating Mini-HUD to watch lectures in another tab">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="12" width="7" height="6" rx="1"/></svg>
+                                <span>Mini HUD</span>
+                            </button>
+                            <button id="nudgeToggleBtn" class="btn-action" onclick="toggleNudges()" title="Gentle posture and eye-break reminders">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span>Nudges: ON</span>
+                            </button>
+                            <button id="audioToggleBtn" class="btn-action" onclick="toggleAudio()">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                                <span>Sound FX: ON</span>
+                            </button>
+                            <button id="resetCountersBtn" class="btn-action" onclick="resetCounters()">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                <span>Reset</span>
+                            </button>
+                            <button id="calibrateBtn" class="btn-action" onclick="calibrateBaseline()" title="Sit straight and click to lock neutral head & eye baseline">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+                                <span>Calibrate Posture</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: ALERTNESS, MOOD & SENSOR TELEMETRY -->
+            <div class="telemetry-stack">
+                <!-- 1. ALERTNESS & FATIGUE -->
+                <div class="card-panel">
+                    <div class="card-header-row">
+                        <span class="card-heading">Alertness & Fatigue</span>
+                        <span id="eyeStateBadge" class="tag tag-emerald">EYES OPEN & ALERT</span>
+                    </div>
+                    <div class="grid-3">
+                        <div class="stat-cell">
+                            <div class="stat-lbl">Eye Closure</div>
+                            <div class="stat-val" id="closedMsVal">0.00 s</div>
+                            <div class="stat-sub" id="earLiveSub">Openness: 0.30</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-lbl">Micro-Sleeps</div>
+                            <div class="stat-val" id="microSleepVal" style="color:#d9f99d;">0</div>
+                            <div class="stat-sub" id="blinkSub">Blinks: 0</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-lbl">Yawns</div>
+                            <div class="stat-val" id="yawnCountVal" style="color:#a3e635;">0</div>
+                            <div class="stat-sub" id="yawnHoldSub">Hold: 0.0s / 0.8s</div>
+                        </div>
+                    </div>
+
+                    <!-- Exact 2.00s Micro-Sleep Progress Bar -->
+                    <div class="meter-row">
+                        <div class="meter-label">
+                            <span>Micro-Sleep Timer (2.0s)</span>
+                            <span id="eyeClosurePctTxt" class="mono">0.00s / 2.00s</span>
+                        </div>
+                        <div class="meter-track"><div id="eyeBar" class="meter-fill" style="background:#34d399;"></div></div>
+                    </div>
+
+                    <!-- Yawn Opening Ratio Bar -->
+                    <div class="meter-row">
+                        <div class="meter-label">
+                            <span>Yawn Detection</span>
+                            <span id="yawnMeterTxt" class="mono">0%</span>
+                        </div>
+                        <div class="meter-track"><div id="yawnBar" class="meter-fill" style="background:#a3e635;"></div></div>
+                    </div>
+                </div>
+
+                <!-- 2. AFFECT BREAKDOWN -->
+                <div class="card-panel">
+                    <div class="card-header-row">
+                        <span class="card-heading">Affect Breakdown</span>
+                    </div>
+                    <!-- 6 Affect Probabilities -->
+                    <div class="prob-grid">
+                        <div class="prob-item">
+                            <div class="prob-icon-badge" style="color:#10b981; background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.28);">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                            </div>
+                            <div class="prob-content">
+                                <div class="prob-row"><span>Engaged</span><span id="probFlowTxt" class="mono">74%</span></div>
+                                <div class="meter-track"><div id="probFlowBar" class="meter-fill" style="background:#10b981; width:74%;"></div></div>
+                            </div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-icon-badge" style="color:#a3e635; background:rgba(163,230,53,0.12); border-color:rgba(163,230,53,0.28);">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            </div>
+                            <div class="prob-content">
+                                <div class="prob-row"><span>Stressed</span><span id="probStressTxt" class="mono">10%</span></div>
+                                <div class="meter-track"><div id="probStressBar" class="meter-fill" style="background:#a3e635; width:10%;"></div></div>
+                            </div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-icon-badge" style="color:#84cc16; background:rgba(132,204,22,0.12); border-color:rgba(132,204,22,0.28);">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="m7.5 8 2.5 1.5"/><path d="m16.5 8-2.5 1.5"/><line x1="9" y1="10" x2="9.01" y2="10"/><line x1="15" y1="10" x2="15.01" y2="10"/></svg>
+                            </div>
+                            <div class="prob-content">
+                                <div class="prob-row"><span>Frustrated</span><span id="probAngerTxt" class="mono">4%</span></div>
+                                <div class="meter-track"><div id="probAngerBar" class="meter-fill" style="background:#84cc16; width:4%;"></div></div>
+                            </div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-icon-badge" style="color:#059669; background:rgba(5,150,105,0.14); border-color:rgba(5,150,105,0.34);">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                            </div>
+                            <div class="prob-content">
+                                <div class="prob-row"><span>Sad</span><span id="probSadTxt" class="mono">4%</span></div>
+                                <div class="meter-track"><div id="probSadBar" class="meter-fill" style="background:#059669; width:4%;"></div></div>
+                            </div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-icon-badge" style="color:#4ade80; background:rgba(74,222,128,0.12); border-color:rgba(74,222,128,0.28);">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                            </div>
+                            <div class="prob-content">
+                                <div class="prob-row"><span>Distressed</span><span id="probCryTxt" class="mono">2%</span></div>
+                                <div class="meter-track"><div id="probCryBar" class="meter-fill" style="background:#4ade80; width:2%;"></div></div>
+                            </div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-icon-badge" style="color:#34d399; background:rgba(52,211,153,0.12); border-color:rgba(52,211,153,0.28);">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                            </div>
+                            <div class="prob-content">
+                                <div class="prob-row"><span>Tired</span><span id="probFatigueTxt" class="mono">6%</span></div>
+                                <div class="meter-track"><div id="probFatigueBar" class="meter-fill" style="background:#34d399; width:6%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. LIVE BODY & FOCUS SIGNALS -->
+                <div class="card-panel">
+                    <div class="card-header-row">
+                        <span class="card-heading">Live Body & Focus Signals</span>
+                    </div>
+                    <div class="organ-grid">
+                        <div class="organ-card">
+                            <div class="organ-title"><span>Eyes</span><span id="eyeStatusPill" style="color:#10b981;">Steady</span></div>
+                            <div class="organ-main-val" id="eyeMetricMain">Steady • 0% closed</div>
+                            <div class="organ-sub-detail" id="eyeMetricSub">Gaze: Steady</div>
+                        </div>
+
+                        <div class="organ-card">
+                            <div class="organ-title"><span>Posture & Neck</span><span id="earStatusPill" style="color:#10b981;">Upright</span></div>
+                            <div class="organ-main-val" id="earMetricMain">Upright • 5.0 kg</div>
+                            <div class="organ-sub-detail" id="earMetricSub">Neck Load: 5.0 kg</div>
+                        </div>
+
+                        <div class="organ-card">
+                            <div class="organ-title"><span>Expression</span><span id="lipStatusPill" style="color:#34d399;">Relaxed</span></div>
+                            <div class="organ-main-val" id="lipMetricMain">Relaxed</div>
+                            <div class="organ-sub-detail" id="lipMetricSub">Neutral</div>
+                        </div>
+
+                        <div class="organ-card">
+                            <div class="organ-title"><span>Hands</span><span id="handStatusPill" style="color:#10b981;">Calm</span></div>
+                            <div class="organ-main-val" id="handMetricMain">Calm / Desk Focus</div>
+                            <div class="organ-sub-detail" id="handMetricSub">0 rubs • 0 chin rests</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== STEP 3: ONE-PAGE SESSION REPORT ==================== -->
+<section id="step3View" class="step-view">
+    <div class="report-wrapper">
+        <!-- Header Bar -->
+        <div class="report-header-card">
+            <div>
+                <h1 style="font-size:18px; font-weight:800;" id="repStudentName">Narendra Modi</h1>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="repSessionMeta">
+                    Class 12 • 0m 0s
+                </p>
+            </div>
+            <div class="no-print" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <button id="backToStudioBtn" class="btn-action" onclick="backToStudio()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    <span>Resume Scan</span>
+                </button>
+                <button id="openPlanTopBtn" class="btn-action" onclick="switchStep(4)">
+                    <span>Improvement Plan →</span>
+                </button>
+                <button onclick="window.print()" class="btn-action btn-finish" style="padding:9px 16px;">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                    <span>Download PDF Report</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Top Hero Row: Radial Score Ring + Key Metrics -->
+        <div class="report-hero-row">
+            <div class="score-hero-card">
+                <div class="score-ring-wrap">
+                    <svg class="score-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                        <circle class="score-ring-bg" cx="42" cy="42" r="36"/>
+                        <circle class="score-ring-fill" id="repScoreRing" cx="42" cy="42" r="36"/>
+                    </svg>
+                    <div class="score-ring-center">
+                        <span class="score-num" id="repOverallScoreNum">95</span>
+                        <span class="score-den">/ 100</span>
+                    </div>
+                </div>
+                <div style="flex:1; min-width:0;">
+                    <div id="repVerdictTitle" style="font-size:15px; font-weight:800; color:#34d399;">ATTENTIVE IN CLASS • GRADE A+</div>
+                    <div style="margin-top:5px; font-size:12px; color:var(--text-muted);">
+                        Mood: <b id="repDomEmotion" style="color:var(--text-main);">Focused Flow State</b>
+                    </div>
+                    <div id="repGainPill" class="gain-pill">Peak readiness achieved</div>
+                </div>
+            </div>
+
+            <div class="summary-strip">
+                <div class="strip-item">
+                    <div class="strip-lbl">Eye Closure</div>
+                    <div class="strip-val" id="stripPerclos">0.0%</div>
+                </div>
+                <div class="strip-item">
+                    <div class="strip-lbl">Micro-Sleeps</div>
+                    <div class="strip-val" id="stripMs" style="color:#d9f99d;">0</div>
+                </div>
+                <div class="strip-item">
+                    <div class="strip-lbl">Yawns</div>
+                    <div class="strip-val" id="stripYawns" style="color:#a3e635;">0</div>
+                </div>
+                <div class="strip-item">
+                    <div class="strip-lbl">Blinks</div>
+                    <div class="strip-val" id="stripBlinks">0</div>
+                </div>
+                <div class="strip-item">
+                    <div class="strip-lbl">Neck Load</div>
+                    <div class="strip-val" id="stripSpine">5.0 kg</div>
+                </div>
+                <div class="strip-item">
+                    <div class="strip-lbl">On-Task Gaze</div>
+                    <div class="strip-val" id="stripGaze">100%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Bento Row: 6 Evaluation Domains + Trajectory & Guidance -->
+        <div class="report-main-grid">
+            <div class="report-section-card">
+                <div class="section-heading">Performance Breakdown</div>
+                <div class="domains-grid">
+                    <div class="domain-card">
+                        <div class="domain-head">
+                            <span class="domain-name">Stress & Tension</span>
+                            <span class="tag tag-emerald" id="d1Badge">RELAXED</span>
+                        </div>
+                        <div class="domain-score" id="d1Score">96 / 100</div>
+                        <div class="meter-track"><div id="d1Bar" class="meter-fill" style="width:96%; background:#10b981;"></div></div>
+                        <div class="domain-meta" id="d1Meta">Stress: 4% • Brow: 0% • Jaw: 0%</div>
+                    </div>
+
+                    <div class="domain-card">
+                        <div class="domain-head">
+                            <span class="domain-name">Mood & Affect</span>
+                            <span class="tag tag-slate" id="d2Badge">CALM & RECEPTIVE</span>
+                        </div>
+                        <div class="domain-score" id="d2Score">94 / 100</div>
+                        <div class="meter-track"><div id="d2Bar" class="meter-fill" style="width:94%; background:#34d399;"></div></div>
+                        <div class="domain-meta" id="d2Meta">Smile: 0%</div>
+                    </div>
+
+                    <div class="domain-card">
+                        <div class="domain-head">
+                            <span class="domain-name">Attention & Focus</span>
+                            <span class="tag tag-emerald" id="d3Badge">FOCUSED ON TASK</span>
+                        </div>
+                        <div class="domain-score" id="d3Score">98 / 100</div>
+                        <div class="meter-track"><div id="d3Bar" class="meter-fill" style="width:98%; background:#22c55e;"></div></div>
+                        <div class="domain-meta" id="d3Meta">On-Task: 100% • Drifts: 0</div>
+                    </div>
+
+                    <div class="domain-card">
+                        <div class="domain-head">
+                            <span class="domain-name">Active Listening</span>
+                            <span class="tag tag-emerald" id="d4Badge">HIGH ABSORPTION</span>
+                        </div>
+                        <div class="domain-score" id="d4Score">92 / 100</div>
+                        <div class="meter-track"><div id="d4Bar" class="meter-fill" style="width:92%; background:#a3e635;"></div></div>
+                        <div class="domain-meta" id="d4Meta">Nods: 0 • Perplexity: 0%</div>
+                    </div>
+
+                    <div class="domain-card">
+                        <div class="domain-head">
+                            <span class="domain-name">Posture & Neck</span>
+                            <span class="tag tag-emerald" id="d5Badge">OPTIMAL</span>
+                        </div>
+                        <div class="domain-score" id="d5Score">95 / 100</div>
+                        <div class="meter-track"><div id="d5Bar" class="meter-fill" style="width:95%; background:#4ade80;"></div></div>
+                        <div class="domain-meta" id="d5Meta">Neck Load: 5.0 kg • Upright: 100%</div>
+                    </div>
+
+                    <div class="domain-card">
+                        <div class="domain-head">
+                            <span class="domain-name">Alertness & Fatigue</span>
+                            <span class="tag tag-emerald" id="d6Badge">PEAK VIGILANCE</span>
+                        </div>
+                        <div class="domain-score" id="d6Score">96 / 100</div>
+                        <div class="meter-track"><div id="d6Bar" class="meter-fill" style="width:96%; background:#059669;"></div></div>
+                        <div class="domain-meta" id="d6Meta">Closure: 0.0% • Micro-Sleeps: 0 • Yawns: 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-right-col">
+                <div class="report-section-card">
+                    <div class="section-heading">Session Trajectory</div>
+                    <canvas id="timelineChartCanvas" width="1080" height="190"></canvas>
+                    <div style="display:flex; gap:14px; margin-top:8px; font-size:11px; color:var(--text-muted); justify-content:center; flex-wrap:wrap;">
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>Engaged</span>
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#a3e635;display:inline-block;"></span>Stressed</span>
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#84cc16;display:inline-block;"></span>Frustrated</span>
+                        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;"></span>Tired / Distressed</span>
+                    </div>
+                </div>
+
+                <div class="teacher-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                        <div class="teacher-title" style="margin-bottom:0;">How to Improve From These Results</div>
+                        <span id="aiConditionBadge" class="tag tag-emerald">ML MODEL READY</span>
+                    </div>
+                    <div id="aiConditionName" style="font-size:13.5px; font-weight:800; color:#ecfdf5; margin-bottom:4px;">Analyzing CV telemetry...</div>
+                    <div class="teacher-text" id="teacherAdviceTxt">
+                        Evaluating your live computer-vision biomarkers...
+                    </div>
+                    <div id="improvementPlanList" class="improve-list"></div>
+                    <div style="margin-top:6px; display:flex; justify-content:flex-end;">
+                        <button type="button" class="btn-action" onclick="switchStep(4)" style="border-color:rgba(52,211,153,0.4); color:#34d399; padding:8px 14px;">
+                            <span>Open Full Improvement Plan →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full-Width Self-Check & Pilot Calibration Bar -->
+        <div class="pilot-feedback-bar" id="pilotFeedbackCard">
+            <div style="min-width:220px; flex:1;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
+                    <span class="section-heading" style="margin-bottom:0;">Self-Check & Pilot Calibration</span>
+                    <span id="pilotFeedbackStatus" style="font-size:11px; color:var(--text-muted);">Optional • Zero video stored</span>
+                </div>
+                <p style="font-size:12.5px; color:var(--text-muted); margin:0;">
+                    How tired do you actually feel right now? Logging your rating helps calibrate Prism on real study sessions.
+                </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-action" onclick="submitPilotFeedback(1)">1 • Fresh</button>
+                <button type="button" class="btn-action" onclick="submitPilotFeedback(2)">2 • Alert</button>
+                <button type="button" class="btn-action" onclick="submitPilotFeedback(3)">3 • Mild</button>
+                <button type="button" class="btn-action" onclick="submitPilotFeedback(4)">4 • Tired</button>
+                <button type="button" class="btn-action" onclick="submitPilotFeedback(5)">5 • Exhausted</button>
+            </div>
+        </div>
+
+        <!-- Expandable Sensor Details -->
+        <div class="report-more" id="reportMoreBox">
+            <div class="report-more-header">
+                <span class="report-more-title">Sensor Details</span>
+                <button type="button" class="report-more-btn" id="sensorDetailsToggleBtn" onclick="toggleSensorDetails()" aria-expanded="false">
+                    <span id="sensorDetailsToggleLabel">Show More</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+            </div>
+            <div class="report-more-body">
+                <div class="report-more-inner">
+                    <div class="report-grid-4">
+                        <div class="organ-report-box">
+                            <h4>Eyes</h4>
+                            <p id="repOrganEyes">Eye openness, gaze stability, and strain tracking.</p>
+                        </div>
+                        <div class="organ-report-box">
+                            <h4>Posture & Neck</h4>
+                            <p id="repOrganEars">Head tilt, nod, turn, and neck load measurements.</p>
+                        </div>
+                        <div class="organ-report-box">
+                            <h4>Expression</h4>
+                            <p id="repOrganLips">Smile, frown, and facial tension summary.</p>
+                        </div>
+                        <div class="organ-report-box">
+                            <h4>Hands</h4>
+                            <p id="repOrganHands">Eye rubs, temple presses, chin rests, and fidget cycles.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== STEP 4: DEDICATED IMPROVEMENT PLAN PAGE ==================== -->
+<section id="step4View" class="step-view">
+    <div class="report-wrapper">
+        <div class="report-header-card">
+            <div>
+                <h1 style="font-size:19px; font-weight:800;">Personalized Improvement Plan</h1>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="step4Meta">
+                    Actionable fixes ranked by potential readiness gain
+                </p>
+            </div>
+            <div class="no-print" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <button class="btn-action" onclick="switchStep(3)">
+                    <span>← Back to Report Card</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="score-hero-card" style="justify-content:space-between; flex-wrap:wrap; padding:24px 28px;">
+            <div style="flex:1; min-width:260px;">
+                <div class="section-heading" style="margin-bottom:6px;">Interactive Readiness Projection</div>
+                <div style="font-size:26px; font-weight:800; color:#ecfdf5; font-family:'JetBrains Mono', monospace;">
+                    <span id="step4CurrentScore">95</span> / 100
+                    <span style="color:#6ee7b7; margin:0 10px;">→</span>
+                    <span id="step4ProjectedScore" style="color:#34d399;">95</span> / 100
+                </div>
+                <div class="meter-track" style="margin-top:12px; max-width:460px; height:9px; position:relative; overflow:hidden;">
+                    <div id="step4PotentialFill" style="position:absolute; left:0; top:0; bottom:0; width:95%; background:rgba(52, 211, 153, 0.28); border-radius:99px; transition:width 0.4s ease;"></div>
+                    <div id="step4ProjectionFill" class="meter-fill" style="position:relative; z-index:1; width:95%; background:#10b981;"></div>
+                </div>
+                <div id="step4ProjectionSub" style="font-size:13px; color:var(--text-muted); margin-top:8px; line-height:1.45;">
+                    Full potential shown in light green; check off habits below to commit to your next-session fixes.
+                </div>
+            </div>
+            <div id="step4DiagnosisBadge" class="tag tag-emerald" style="font-size:12px; padding:7px 14px;">READY</div>
+        </div>
+
+        <div class="plan-rhythm-grid">
+            <div class="report-section-card">
+                <div class="section-heading" style="margin-bottom:6px;">Recommended Break Cadence</div>
+                <div id="step4BreakCadence" style="font-size:18px; font-weight:800; color:#34d399; font-family:'JetBrains Mono', monospace;">40m Focus • 5m Break</div>
+                <p id="step4BreakReason" style="font-size:12.5px; color:var(--text-muted); margin-top:6px; line-height:1.45;">
+                    Tailored to your session vigilance and posture load.
+                </p>
+            </div>
+            <div class="report-section-card">
+                <div class="section-heading" style="margin-bottom:6px;">Exact Segment to Rewatch</div>
+                <div id="step4RewatchTs" style="font-size:18px; font-weight:800; color:#fbbf24; font-family:'JetBrains Mono', monospace;">0m 0s</div>
+                <p id="step4RewatchSub" style="font-size:12.5px; color:var(--text-muted); margin-top:6px; line-height:1.45;">
+                    Timestamp where your stress or fatigue peaked during this session.
+                </p>
+            </div>
+        </div>
+
+        <div id="step4PlanGrid" class="plan-grid-2"></div>
+
+        <div class="report-section-card">
+            <div class="section-heading">Next-Session Action Checklist</div>
+            <div id="step4Checklist" class="plan-checklist"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== MAIN SCRIPT ==================== -->
+<script>
+    // --- STATE & DOM REFERENCES ---
+    const introView = document.getElementById("introView");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const step1View = document.getElementById("step1View");
+    const step2View = document.getElementById("step2View");
+    const step3View = document.getElementById("step3View");
+    const step4View = document.getElementById("step4View");
+
+    window.toggleSessionModeMenu = function(e) {
+        if (e) e.stopPropagation();
+        const dd = document.getElementById("sessionModeDropdown");
+        const trigger = document.getElementById("sessionModeTrigger");
+        if (!dd || !trigger) return;
+        const open = dd.classList.toggle("is-open");
+        trigger.setAttribute("aria-expanded", String(open));
+    };
+
+    window.selectSessionMode = function(btn) {
+        const dd = document.getElementById("sessionModeDropdown");
+        const trigger = document.getElementById("sessionModeTrigger");
+        const hidden = document.getElementById("inputMode");
+        const label = document.getElementById("sessionModeLabel");
+        if (!btn || !dd || !hidden || !label) return;
+
+        hidden.value = btn.dataset.value || "Online Lecture";
+        label.innerText = btn.querySelector("span").innerText;
+        dd.querySelectorAll(".custom-select-option").forEach(opt => {
+            opt.classList.toggle("is-selected", opt === btn);
+        });
+        dd.classList.remove("is-open");
+        if (trigger) trigger.setAttribute("aria-expanded", "false");
+    };
+
+    document.addEventListener("click", (e) => {
+        const dd = document.getElementById("sessionModeDropdown");
+        const trigger = document.getElementById("sessionModeTrigger");
+        if (dd && !dd.contains(e.target)) {
+            dd.classList.remove("is-open");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    window.toggleSensorDetails = function() {
+        const box = document.getElementById("reportMoreBox");
+        const btn = document.getElementById("sensorDetailsToggleBtn");
+        const lbl = document.getElementById("sensorDetailsToggleLabel");
+        const isOpen = box.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+        lbl.innerText = isOpen ? "Show Less" : "Show More";
+    };
+
+    const video = document.getElementById("webcamVideo");
+    const canvas = document.getElementById("visionCanvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    const skinCanvas = document.createElement("canvas");
+    skinCanvas.width = 160;
+    skinCanvas.height = 100;
+    const skinCtx = skinCanvas.getContext("2d", { willReadFrequently: true });
+
+    let studentProfile = { name: "Narendra Modi", id: "Class 12 — Science", startTime: null };
+    let faceEngine = null;
+    let handEngine = null;
+    let isScanning = false;
+    let sessionSeconds = 0;
+    let timerInterval = null;
+
+    // Audio FX System
+    let audioEnabled = true;
+    let audioCtx = null;
+    let lastAlertToneMs = 0;
+
+    function ensureAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+        }
+    }
+
+    function playMechanicalClick(freq = 820) {
+        if (!audioEnabled) return;
+        try {
+            ensureAudio();
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, t);
+            osc.frequency.exponentialRampToValueAtTime(140, t + 0.028);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.032);
+        } catch (e) {}
+    }
+
+    function playEventChime(f1 = 587.33, f2 = 880, dur = 0.18) {
+        if (!audioEnabled) return;
+        const now = performance.now();
+        if (now - lastAlertToneMs < 750) return;
+        lastAlertToneMs = now;
+        try {
+            ensureAudio();
+            [f1, f2].forEach((f, i) => {
+                const t = audioCtx.currentTime + i * 0.085;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(f, t);
+                gain.gain.setValueAtTime(0.18, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.01);
+            });
+        } catch (e) {}
+    }
+
+    let nudgesEnabled = true;
+    let noteTakingMode = false;
+    let pipWindowRef = null;
+
+    window.toggleNoteMode = function() {
+        noteTakingMode = !noteTakingMode;
+        const btn = document.getElementById("noteModeBtn");
+        btn.style.borderColor = noteTakingMode ? "#34d399" : "";
+        btn.style.color = noteTakingMode ? "#34d399" : "";
+        btn.querySelector("span").innerText = noteTakingMode ? "Notes Mode: ON" : "Notes Mode: OFF";
+    };
+
+    function updateMiniHud(onTaskPct) {
+        if (!pipWindowRef || pipWindowRef.closed) return;
+        const timerEl = pipWindowRef.document.getElementById("pipTimer");
+        const focusEl = pipWindowRef.document.getElementById("pipFocus");
+        const neckEl = pipWindowRef.document.getElementById("pipNeck");
+        if (timerEl) timerEl.innerText = document.getElementById("sessionTimerPill").innerText;
+        if (focusEl) focusEl.innerText = `${Math.round(onTaskPct)}%`;
+        if (neckEl) neckEl.innerText = `${bio.cervicalKg.toFixed(1)} kg`;
+    }
+
+    window.openMiniHud = async function() {
+        if (pipWindowRef && !pipWindowRef.closed) {
+            pipWindowRef.focus();
+            return;
+        }
+        if ("documentPictureInPicture" in window) {
+            try {
+                pipWindowRef = await window.documentPictureInPicture.requestWindow({ width: 280, height: 112 });
+                pipWindowRef.document.body.innerHTML = `
+                    <div style="margin:0;padding:12px 14px;background:#040b07;color:#ecfdf5;font-family:system-ui,sans-serif;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:8px;border:1px solid #1b432e;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#34d399;letter-spacing:0.6px;">
+                            <span>PRISM MINI-HUD</span>
+                            <span id="pipTimer">00:00</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:13px;">
+                            <span>Focus: <strong id="pipFocus" style="color:#34d399;">100%</strong></span>
+                            <span>Neck: <strong id="pipNeck" style="color:#a3e635;">5.0 kg</strong></span>
+                        </div>
+                    </div>`;
+                return;
+            } catch (e) {}
+        }
+        alert("Mini-HUD Picture-in-Picture requires a Chromium browser (Chrome/Edge).");
+    };
+
+    window.toggleNudges = function() {
+        nudgesEnabled = !nudgesEnabled;
+        const btn = document.getElementById("nudgeToggleBtn");
+        btn.innerHTML = nudgesEnabled
+            ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Nudges: ON</span>`
+            : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><line x1="2" y1="2" x2="22" y2="22"/></svg><span>Nudges: OFF</span>`;
+    };
+
+    window.toggleAudio = function() {
+        audioEnabled = !audioEnabled;
+        const btn = document.getElementById("audioToggleBtn");
+        btn.innerHTML = audioEnabled
+            ? `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Sound FX: ON</span>`
+            : `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><span>Sound FX: OFF</span>`;
+    };
+
+    // Calibration & Neutral Baseline
+    let baseline = {
+        roll: 0, pitch: 0, yaw: 0,
+        earOpen: 0.29,
+        earSamples: [],
+        browDistRatio: 0.65,
+        mouthWidthRatio: 0.38,
+        alarRatio: 0.95,
+        skinRedGreenRatio: 1.08,
+        scleraRedGreenRatio: 1.05,
+        calibrated: false
+    };
+
+    // Biometric & Affective Smoothed State
+    let bio = {
+        ear: 0.30, perclos: 0, gazeJitter: 0.8, prevIrisX: 0.5, prevIrisY: 0.5,
+        roll: 0, pitch: 0, yaw: 0, earSymmetry: 0.4, cervicalKg: 5.0,
+        smile: 0, browFurrow: 0, browRaise: 0, jawTension: 0, stress: 4,
+        au1_innerBrow: 0, au4_browLower: 0, au6_cheekRaise: 0, au7_lidTight: 0,
+        au9_noseWrinkle: 0, au12_smile: 0, au15_frown: 0, au17_chinRaise: 0,
+        au20_lipStretch: 0, au23_lipTight: 0, au26_jawDrop: 0, au38_nostrilFlare: 0,
+        skinFlushPct: 0, scleraRedPct: 0,
+        handGesture: "Calm / Desk Focus", handVelocity: 0.4, prevWristX: 0.5, prevWristY: 0.5,
+        probs: { flow: 74, stress: 10, anger: 4, sad: 4, cry: 2, fatigue: 6 },
+        dominantState: "Optimal Flow & Engaged Joy",
+        polyvagalState: "Ventral Vagal • Social Engagement"
+    };
+
+    // Micro-sleep & Yawn State Machine
+    let isEyeClosed = false;
+    let eyeClosedStartMs = null;
+    let microSleepLatched = false;
+    let blinkCount = 0;
+    let microSleepCount = 0;
+    let perclosWindow = [];
+
+    let yawnStartMs = null;
+    let yawnLatched = false;
+    let yawnCount = 0;
+    let yawnSignal = 0;
+
+    // Cranial Kinematics & Head Nod State Machine
+    let totalFrames = 0;
+    let attentiveFrames = 0;
+    let uprightFrames = 0;
+    let gazeDriftEvents = 0;
+    let isDrifting = false;
+    let pitchHistory = [];
+    let nodCount = 0;
+    let lastNodMs = 0;
+
+    let sessionHistory = [];
+    let gestureCounts = { eyeRub: 0, templePress: 0, chinRest: 0, fidget: 0 };
+    let frameCounter = 0;
+    let lastFpsCheck = performance.now();
+    let currentFps = 60;
+
+    // =========================================================================
+    // STEP NAVIGATION
+    // =========================================================================
+    function activateStep(stepNum) {
+        [introView, step1View, step2View, step3View, step4View].forEach((view, index) => {
+            const active = index === stepNum;
+            view.classList.toggle("active", active);
+            view.setAttribute("aria-hidden", String(!active));
+            if ("inert" in view) view.inert = !active;
+        });
+        window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    }
+
+    let introTimer = null;
+    function playPrismOpening() {
+        if (introTimer) clearTimeout(introTimer);
+        if (reducedMotion.matches) {
+            activateStep(1);
+            return;
+        }
+        activateStep(0);
+        introView.classList.remove("is-leaving");
+        const parts = introView.querySelectorAll(
+            ".opening-aura, .opening-orbit, .incident-glow, .incident-core, .prism-halo, .prism-glass, .spectrum-ray path, .split-glint, .split-core"
+        );
+        parts.forEach(part => {
+            part.style.animation = "none";
+            void part.getBoundingClientRect();
+            part.style.animation = "";
+        });
+        introTimer = setTimeout(() => {
+            introView.classList.add("is-leaving");
+            introTimer = setTimeout(() => {
+                introView.classList.remove("is-leaving");
+                activateStep(1);
+                introTimer = null;
+            }, 720);
+        }, 2400);
+    }
+
+    window.switchStep = function(stepNum) {
+        if (stepNum === 0) {
+            playPrismOpening();
+            return;
+        }
+        if (introTimer) clearTimeout(introTimer);
+        introTimer = null;
+        introView.classList.remove("is-leaving");
+        activateStep(stepNum);
+    };
+
+    if (reducedMotion.matches) activateStep(1);
+    else playPrismOpening();
+
+    window.startSession = async function() {
+        playMechanicalClick(860);
+        const nameVal = document.getElementById("inputName").value.trim() || "Student";
+        const idVal = document.getElementById("inputId").value.trim() || "Study Session";
+        const modeVal = document.getElementById("inputMode") ? document.getElementById("inputMode").value : "Online Lecture";
+
+        studentProfile = { name: nameVal, id: `${idVal} (${modeVal})`, startTime: new Date() };
+        document.getElementById("displayStudentName").innerText = nameVal;
+        document.getElementById("displayStudentMeta").innerText = `${idVal} • ${modeVal}`;
+        document.getElementById("studentInitials").innerText = nameVal.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
+
+        window.switchStep(2);
+        await startMultimodalStudio();
+    };
+
+    window.finishSession = function() {
+        playMechanicalClick(900);
+        stopMultimodalStudio();
+        buildClinicalReport();
+        window.switchStep(3);
+    };
+
+    window.backToStudio = async function() {
+        playMechanicalClick(750);
+        window.switchStep(2);
+        await startMultimodalStudio();
+    };
+
+    window.calibrateBaseline = function() {
+        baseline.earSamples = [];
+        baseline.calibrated = false;
+        playEventChime(587.33, 880, 0.16);
+    };
+
+    window.resetCounters = function() {
+        playMechanicalClick(650);
+        blinkCount = 0;
+        microSleepCount = 0;
+        yawnCount = 0;
+        nodCount = 0;
+        gazeDriftEvents = 0;
+        attentiveFrames = 0;
+        uprightFrames = 0;
+        totalFrames = 0;
+        gestureCounts = { eyeRub: 0, templePress: 0, chinRest: 0, fidget: 0 };
+        document.getElementById("microSleepVal").innerText = "0";
+        document.getElementById("yawnCountVal").innerText = "0";
+        document.getElementById("blinkSub").innerText = "Blinks: 0";
+    };
+
+    // =========================================================================
+    // MULTIMODAL STUDIO & VISION INITIALIZATION
+    // =========================================================================
+    async function startMultimodalStudio() {
+        isScanning = true;
+        document.getElementById("liveBannerText").innerText = "Requesting Camera Access...";
+
+        try {
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 960 }, height: { ideal: 600 } },
+                    audio: false
+                });
+            } catch (e1) {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+
+            video.srcObject = stream;
+            await video.play();
+
+            if (!timerInterval) {
+                timerInterval = setInterval(() => {
+                    sessionSeconds++;
+                    const m = String(Math.floor(sessionSeconds / 60)).padStart(2, "0");
+                    const s = String(sessionSeconds % 60).padStart(2, "0");
+                    document.getElementById("sessionTimerPill").innerText = `${m}:${s}`;
+                }, 1000);
+            }
+
+            requestAnimationFrame(processStudioFrame);
+            loadVisionAI();
+        } catch (err) {
+            console.error("Camera access error:", err);
+            document.getElementById("liveBannerText").innerText = "Camera Blocked: Allow camera access in browser URL bar.";
+        }
+    }
+
+    function stopMultimodalStudio() {
+        isScanning = false;
+        if (video.srcObject) {
+            video.srcObject.getTracks().forEach(t => t.stop());
+        }
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    let visionLoadPromise = null;
+
+    function setVisionLoadingUI(visible, text) {
+        const overlay = document.getElementById("visionLoadingOverlay");
+        const label = document.getElementById("visionLoadingText");
+        if (!overlay) return;
+        if (text && label) label.innerText = text;
+        overlay.classList.toggle("is-hidden", !visible);
+    }
+
+    async function loadVisionAI() {
+        if (faceEngine) {
+            setVisionLoadingUI(false);
+            return;
+        }
+        if (visionLoadPromise) return visionLoadPromise;
+
+        visionLoadPromise = (async () => {
+            setVisionLoadingUI(true, "Loading Vision AI runtime...");
+            if (isScanning) document.getElementById("liveBannerText").innerText = "Warming up Vision AI...";
+            if (!navigator.onLine) {
+                setVisionLoadingUI(false);
+                if (isScanning) document.getElementById("liveBannerText").innerText = "Offline tracking active";
+                return;
+            }
+            try {
+                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 12000));
+                const mp = await Promise.race([
+                    import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"),
+                    timeoutPromise
+                ]);
+                const FilesetResolver = mp.FilesetResolver;
+                const FaceLandmarker = mp.FaceLandmarker;
+                const HandLandmarker = mp.HandLandmarker;
+
+                const vision = await FilesetResolver.forVisionTasks(
+                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+                );
+                await new Promise(r => setTimeout(r, 30));
+
+                setVisionLoadingUI(true, "Initializing Face Mesh (GPU)...");
+                try {
+                    faceEngine = await FaceLandmarker.createFromOptions(vision, {
+                        baseOptions: {
+                            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                            delegate: "GPU"
+                        },
+                        outputFaceBlendshapes: true,
+                        outputFacialTransformationMatrixes: true,
+                        minFaceDetectionConfidence: 0.55,
+                        minFacePresenceConfidence: 0.55,
+                        minTrackingConfidence: 0.6,
+                        runningMode: "VIDEO",
+                        numFaces: 1
+                    });
+                } catch (gpuErr) {
+                    console.warn("GPU delegate fallback to CPU:", gpuErr);
+                    setVisionLoadingUI(true, "Initializing Face Mesh (CPU)...");
+                    faceEngine = await FaceLandmarker.createFromOptions(vision, {
+                        baseOptions: {
+                            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                            delegate: "CPU"
+                        },
+                        outputFaceBlendshapes: true,
+                        outputFacialTransformationMatrixes: true,
+                        minFaceDetectionConfidence: 0.55,
+                        minFacePresenceConfidence: 0.55,
+                        minTrackingConfidence: 0.6,
+                        runningMode: "VIDEO",
+                        numFaces: 1
+                    });
+                }
+
+                // Face tracking is live — hide loading overlay immediately and yield before loading HandLandmarker
+                setVisionLoadingUI(false);
+                if (isScanning) document.getElementById("liveBannerText").innerText = "Live tracking active";
+
+                if (HandLandmarker) {
+                    await new Promise(r => setTimeout(r, 120));
+                    try {
+                        handEngine = await HandLandmarker.createFromOptions(vision, {
+                            baseOptions: {
+                                modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                                delegate: "GPU"
+                            },
+                            runningMode: "VIDEO",
+                            numHands: 2
+                        });
+                    } catch (hErr) {
+                        try {
+                            handEngine = await HandLandmarker.createFromOptions(vision, {
+                                baseOptions: {
+                                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                                    delegate: "CPU"
+                                },
+                                runningMode: "VIDEO",
+                                numHands: 2
+                            });
+                        } catch (h2) {}
+                    }
+                }
+            } catch (err) {
+                console.warn("Offline Fallback:", err);
+                setVisionLoadingUI(false);
+                if (isScanning) document.getElementById("liveBannerText").innerText = "Offline tracking active";
+            }
+        })();
+
+        return visionLoadPromise;
+    }
+
+    // Preload Vision AI quietly on Step 1 so starting a session feels instant
+    window.addEventListener("DOMContentLoaded", () => {
+        setTimeout(() => { loadVisionAI(); }, 700);
+    });
+
+    function dist3D(a, b, w, h) {
+        return Math.hypot((a.x - b.x) * w, (a.y - b.y) * h, (a.z - b.z) * w);
+    }
+
+    function samplePatchRGB(normX, normY, radiusPx) {
+        const sx = Math.max(radiusPx, Math.min(skinCanvas.width - radiusPx - 1, Math.floor(normX * skinCanvas.width)));
+        const sy = Math.max(radiusPx, Math.min(skinCanvas.height - radiusPx - 1, Math.floor(normY * skinCanvas.height)));
+        const size = radiusPx * 2;
+        const img = skinCtx.getImageData(sx - radiusPx, sy - radiusPx, size, size).data;
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < img.length; i += 4) {
+            r += img[i]; g += img[i + 1]; b += img[i + 2]; count++;
+        }
+        return { r: r / count, g: g / count, b: b / count };
+    }
+
+    // Extract Euler Angles (Roll, Pitch, Yaw) in degrees from MediaPipe 4x4 matrix
+    function extractMatrixEuler(m) {
+        const r10 = m[1], r11 = m[5], r12 = m[9];
+        const r02 = m[8], r22 = m[10];
+        const pitch = Math.atan2(-r12, Math.hypot(r02, r22)) * (180 / Math.PI);
+        const yaw = Math.atan2(r02, r22) * (180 / Math.PI);
+        const roll = Math.atan2(r10, r11) * (180 / Math.PI);
+        return { roll: -roll, pitch: -pitch, yaw: -yaw };
+    }
+
+    // =========================================================================
+    // MAIN 60FPS MULTIMODAL & MICRO-SLEEP PROCESSING LOOP
+    // =========================================================================
+    function processStudioFrame(now) {
+        if (!isScanning) return;
+
+        frameCounter++;
+        totalFrames++;
+        if (now - lastFpsCheck >= 500) {
+            currentFps = Math.round((frameCounter * 1000) / (now - lastFpsCheck));
+            document.getElementById("fpsPill").innerText = `${currentFps} FPS`;
+            frameCounter = 0;
+            lastFpsCheck = now;
+        }
+
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.drawImage(video, 0, 0, w, h);
+        skinCtx.drawImage(video, 0, 0, skinCanvas.width, skinCanvas.height);
+
+        let faceRes = null;
+        let handRes = { landmarks: [] };
+
+        if (faceEngine) {
+            faceRes = faceEngine.detectForVideo(video, now);
+            if (handEngine) {
+                try { handRes = handEngine.detectForVideo(video, now); } catch (e) {}
+            }
+        } else {
+            // OFFLINE OPTICAL BIO-TELEMETRY (100% LOCAL / ZERO INTERNET)
+            const skinData = skinCtx.getImageData(0, 0, skinCanvas.width, skinCanvas.height).data;
+            const sw = skinCanvas.width, sh = skinCanvas.height;
+            let minX = sw, maxX = 0, minY = sh, maxY = 0;
+            let skinCount = 0, sumX = 0, sumY = 0;
+
+            for (let y = 6; y < sh - 6; y += 2) {
+                for (let x = 6; x < sw - 6; x += 2) {
+                    const idx = (y * sw + x) * 4;
+                    const r = skinData[idx], g = skinData[idx + 1], b = skinData[idx + 2];
+                    if (r > 60 && g > 35 && b > 20 && r > g && (r - g) > 12 && (r - b) > 12) {
+                        skinCount++; sumX += x; sumY += y;
+                        if (x < minX) minX = x; if (x > maxX) maxX = x;
+                        if (y < minY) minY = y; if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            if (skinCount > 100) {
+                const cx = (sumX / skinCount) / sw;
+                const cy = (sumY / skinCount) / sh;
+                const fw = Math.max(0.24, Math.min(0.65, ((maxX - minX) / sw) * 1.15));
+                const fh = Math.max(0.32, Math.min(0.78, ((maxY - minY) / sh) * 1.25));
+                const eyeY = cy - fh * 0.10;
+
+                const eyeLeftPatch = samplePatchRGB(cx - fw * 0.16, eyeY, 4);
+                const eyeRightPatch = samplePatchRGB(cx + fw * 0.16, eyeY, 4);
+                const eyeLum = (eyeLeftPatch.r + eyeLeftPatch.g + eyeLeftPatch.b + eyeRightPatch.r + eyeRightPatch.g + eyeRightPatch.b) / 6;
+                const normLum = Math.max(0.14, Math.min(0.34, 0.28 + ((eyeLum - 90) / 450)));
+
+                const synLms = [];
+                for (let i = 0; i < 478; i++) synLms.push({ x: cx, y: cy, z: 0 });
+
+                synLms[33] = { x: cx - fw * 0.20, y: eyeY, z: 0.02 };
+                synLms[263] = { x: cx + fw * 0.20, y: eyeY, z: -0.02 };
+                synLms[234] = { x: cx - fw * 0.46, y: cy, z: 0.05 };
+                synLms[454] = { x: cx + fw * 0.46, y: cy, z: -0.05 };
+
+                synLms[13] = { x: cx, y: cy + fh * 0.22, z: 0 };
+                synLms[14] = { x: cx, y: cy + fh * 0.25, z: 0 };
+                synLms[0] = { x: cx, y: cy + fh * 0.20, z: 0 };
+                synLms[17] = { x: cx, y: cy + fh * 0.28, z: 0 };
+                synLms[61] = { x: cx - fw * 0.18, y: cy + fh * 0.24, z: 0 };
+                synLms[291] = { x: cx + fw * 0.18, y: cy + fh * 0.24, z: 0 };
+
+                const eyeOpening = fh * normLum * 0.28;
+                synLms[159] = { x: cx - fw * 0.14, y: eyeY - eyeOpening, z: 0 };
+                synLms[145] = { x: cx - fw * 0.14, y: eyeY + eyeOpening, z: 0 };
+                synLms[386] = { x: cx + fw * 0.14, y: eyeY - eyeOpening, z: 0 };
+                synLms[374] = { x: cx + fw * 0.14, y: eyeY + eyeOpening, z: 0 };
+
+                synLms[151] = { x: cx, y: cy - fh * 0.28, z: 0 };
+                synLms[50] = { x: cx - fw * 0.26, y: cy + fh * 0.06, z: 0 };
+                synLms[280] = { x: cx + fw * 0.26, y: cy + fh * 0.06, z: 0 };
+
+                synLms[10] = { x: cx, y: cy - fh * 0.42, z: (cy - 0.5) * 0.2 };
+                synLms[152] = { x: cx, y: cy + fh * 0.44, z: -(cy - 0.5) * 0.2 };
+                synLms[1] = { x: cx, y: cy + fh * 0.04, z: -0.1 };
+                synLms[168] = { x: cx, y: cy - fh * 0.02, z: -0.05 };
+                synLms[468] = { x: cx, y: eyeY, z: 0 };
+
+                faceRes = { faceLandmarks: [synLms], faceBlendshapes: [] };
+            } else {
+                ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(w * 0.28, h * 0.18, w * 0.44, h * 0.60);
+                ctx.fillStyle = "#34d399";
+                ctx.font = "14px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("ALIGN FACE IN SENSOR RETICLE", w * 0.5, h * 0.14);
+            }
+        }
+
+        if (faceRes && faceRes.faceLandmarks && faceRes.faceLandmarks.length > 0) {
+            const lms = faceRes.faceLandmarks[0];
+            const blends = {};
+            if (faceRes.faceBlendshapes && faceRes.faceBlendshapes.length > 0) {
+                for (const c of faceRes.faceBlendshapes[0].categories) blends[c.categoryName] = c.score;
+            }
+
+            const interOcularDist = dist3D(lms[33], lms[263], w, h) + 1e-5;
+            const faceWidthDist = dist3D(lms[234], lms[454], w, h) + 1e-5;
+
+            // =========================================================================
+            // 1. DUAL-CHECK SMILE & HARD DUCHENNE STRESS DECOUPLER
+            // =========================================================================
+            const blendSmile = ((blends["mouthSmileLeft"] || 0) + (blends["mouthSmileRight"] || 0)) / 2.0;
+            const mouthWidthRatio = dist3D(lms[61], lms[291], w, h) / faceWidthDist;
+            const mouthCenterY = (lms[13].y + lms[14].y) / 2.0;
+            const cornersY = (lms[61].y + lms[291].y) / 2.0;
+            const cornerLift = Math.max(0, (mouthCenterY - cornersY) * 14.0);
+            const geomSmile = Math.min(1.0, Math.max(0, (mouthWidthRatio - baseline.mouthWidthRatio) * 4.5 + cornerLift));
+
+            const fusedSmile = Math.min(1.0, Math.max(blendSmile, (blendSmile * 0.65) + (geomSmile * 0.35)));
+            bio.smile = bio.smile * 0.68 + fusedSmile * 0.32;
+            bio.au12_smile = bio.smile * 100;
+
+            // HARD DUCHENNE SMILE LOCK:
+            // When student smiles (bio.smile > 0.18), eye squint and brow compression are genuine positive affect,
+            // NOT academic stress! Zero out false-positive stress channels.
+            const isSmilingNow = bio.smile > 0.18;
+            const smileDampener = isSmilingNow ? 0.0 : Math.max(0.0, 1.0 - (bio.smile * 4.5));
+
+            const browDistRatio = dist3D(lms[107], lms[336], w, h) / interOcularDist;
+            const geomBrowPinch = Math.min(1.0, Math.max(0, (baseline.browDistRatio - browDistRatio) * 6.5));
+            const rawBrowDown = ((blends["browDownLeft"] || 0) + (blends["browDownRight"] || 0)) / 2.0;
+            const rawJawPress = ((blends["mouthPressLeft"] || 0) + (blends["mouthPressRight"] || 0) + (blends["mouthShrugLower"] || 0)) / 3.0;
+            const rawSquint = ((blends["eyeSquintLeft"] || 0) + (blends["eyeSquintRight"] || 0)) / 2.0;
+            const rawFrown = ((blends["mouthFrownLeft"] || 0) + (blends["mouthFrownRight"] || 0)) / 2.0;
+
+            const cleanBrowFurrow = ((rawBrowDown * 0.65) + (geomBrowPinch * 0.35)) * smileDampener;
+            const cleanJawTension = rawJawPress * smileDampener;
+            const cleanSquintStrain = Math.max(0.0, rawSquint - (bio.smile * 1.8)) * smileDampener;
+
+            bio.browFurrow = bio.browFurrow * 0.72 + cleanBrowFurrow * 0.28;
+            bio.browRaise = bio.browRaise * 0.75 + (((blends["browInnerUp"] || 0) + ((blends["browOuterUpLeft"] || 0) + (blends["browOuterUpRight"] || 0)) * 0.5) * 0.5) * 0.25;
+            bio.jawTension = bio.jawTension * 0.72 + cleanJawTension * 0.28;
+            bio.au1_innerBrow = (blends["browInnerUp"] || 0) * 100;
+            bio.au4_browLower = bio.browFurrow * 100;
+            bio.au6_cheekRaise = (((blends["cheekSquintLeft"] || 0) + (blends["cheekSquintRight"] || 0)) * 50);
+            bio.au7_lidTight = cleanSquintStrain * 100;
+
+            const targetStress = isSmilingNow
+                ? Math.max(2.0, 5.0 - bio.smile * 4.0)
+                : ((bio.browFurrow * 62.0) + (bio.jawTension * 28.0) + (cleanSquintStrain * 14.0) + (rawFrown * 22.0));
+
+            bio.stress = Math.min(100, Math.max(2, bio.stress * 0.78 + targetStress * 0.22));
+
+            // =========================================================================
+            // 2. PRECISION OCULOMOTOR & EXACT 2.00-SECOND MICRO-SLEEP ENGINE
+            // =========================================================================
+            const earL = (dist3D(lms[160], lms[144], w, h) + dist3D(lms[158], lms[153], w, h)) / (2 * dist3D(lms[33], lms[133], w, h) + 1e-5);
+            const earR = (dist3D(lms[385], lms[380], w, h) + dist3D(lms[387], lms[373], w, h)) / (2 * dist3D(lms[362], lms[263], w, h) + 1e-5);
+            const rawEarAvg = (earL + earR) / 2.0;
+            // Pitch-compensated EAR prevents false micro-sleeps when looking slightly down at notes
+            const pitchComp = 1.0 + Math.max(0, Math.abs(bio.pitch) - 8) * 0.012;
+            const compEar = (rawEarAvg * pitchComp) + (bio.smile * 0.025);
+            bio.ear = bio.ear * 0.62 + compEar * 0.38;
+
+            const blinkBlendL = Math.max(0, (blends["eyeBlinkRight"] || 0) - (bio.smile * 0.16));
+            const blinkBlendR = Math.max(0, (blends["eyeBlinkLeft"] || 0) - (bio.smile * 0.16));
+            const maxNeuralBlink = Math.max(blinkBlendL, blinkBlendR);
+
+            // Hysteresis prevents borderline eye-closure flicker
+            const eyesCurrentlyShut = isEyeClosed
+                ? (maxNeuralBlink > 0.34 || bio.ear < (baseline.earOpen * 0.72))
+                : (maxNeuralBlink > 0.46 || bio.ear < (baseline.earOpen * 0.64));
+
+            let closedDurationMs = 0;
+            if (eyesCurrentlyShut) {
+                if (!isEyeClosed) {
+                    isEyeClosed = true;
+                    eyeClosedStartMs = now;
+                    microSleepLatched = false;
+                }
+                closedDurationMs = Math.round(now - eyeClosedStartMs);
+
+                // EXACT 2.00 SECOND (2000 ms) MICRO-SLEEP COUNTER
+                if (closedDurationMs >= 2000 && !microSleepLatched) {
+                    microSleepCount++;
+                    microSleepLatched = true;
+                    playEventChime(880, 440, 0.32);
+                }
+            } else {
+                if (isEyeClosed) {
+                    const totalClosed = now - eyeClosedStartMs;
+                    if (totalClosed >= 55 && totalClosed < 650) {
+                        blinkCount++;
+                    }
+                    isEyeClosed = false;
+                    eyeClosedStartMs = null;
+                    microSleepLatched = false;
+                }
+            }
+
+            // Exclude brief normal blinks (<320ms) from PERCLOS so normal blinking doesn't inflate fatigue
+            const prolongedClosure = eyesCurrentlyShut && closedDurationMs >= 320;
+            perclosWindow.push(prolongedClosure ? 1 : 0);
+            if (perclosWindow.length > 1800) perclosWindow.shift();
+            bio.perclos = (perclosWindow.reduce((a, b) => a + b, 0) / perclosWindow.length) * 100;
+
+            // Iris Saccadic Jitter
+            if (lms[468]) {
+                const irisStep = Math.hypot(lms[468].x - bio.prevIrisX, lms[468].y - bio.prevIrisY) * 100;
+                bio.gazeJitter = bio.gazeJitter * 0.85 + irisStep * 0.15;
+                bio.prevIrisX = lms[468].x;
+                bio.prevIrisY = lms[468].y;
+            }
+
+            // Lower-Eyelid Lacrimation Redness
+            const tearPatchL = samplePatchRGB(lms[145].x, lms[145].y + 0.015, 2);
+            const tearPatchR = samplePatchRGB(lms[374].x, lms[374].y + 0.015, 2);
+            const scleraRG = ((tearPatchL.r / (tearPatchL.g + 1)) + (tearPatchR.r / (tearPatchR.g + 1))) / 2;
+            bio.scleraRedPct = Math.max(0, ((scleraRG - baseline.scleraRedGreenRatio) / baseline.scleraRedGreenRatio) * 100);
+
+            // =========================================================================
+            // 3. SCALE-INVARIANT YAWN DETECTOR
+            // =========================================================================
+            const innerLipVert = dist3D(lms[13], lms[14], w, h);
+            const outerLipVert = dist3D(lms[0], lms[17], w, h);
+            const mouthOpenRatio = ((innerLipVert * 0.65) + (outerLipVert * 0.35)) / interOcularDist;
+            const jawOpenBlend = blends["jawOpen"] || 0;
+
+            const rawYawn = (bio.smile > 0.40)
+                ? 0.0
+                : Math.max(jawOpenBlend, (jawOpenBlend * 0.55) + (Math.min(1.0, mouthOpenRatio / 0.52) * 0.45));
+
+            yawnSignal = yawnSignal * 0.60 + rawYawn * 0.40;
+
+            let yawnHoldSec = 0;
+            if (yawnSignal >= 0.42 && mouthOpenRatio >= 0.34) {
+                if (!yawnStartMs) {
+                    yawnStartMs = now;
+                    yawnLatched = false;
+                }
+                yawnHoldSec = (now - yawnStartMs) / 1000;
+                if ((now - yawnStartMs >= 800) && !yawnLatched) {
+                    yawnCount++;
+                    yawnLatched = true;
+                    playEventChime(440, 587.33, 0.22);
+                }
+            } else {
+                yawnStartMs = null;
+                yawnLatched = false;
+            }
+
+            // =========================================================================
+            // 4. SKIN VASOMOTOR FLUSH (FOREHEAD + CHEEKS)
+            // =========================================================================
+            const fhPatch = samplePatchRGB(lms[151].x, lms[151].y, 4);
+            const cheekLPatch = samplePatchRGB(lms[50].x, lms[50].y, 4);
+            const cheekRPatch = samplePatchRGB(lms[280].x, lms[280].y, 4);
+
+            const meanR = (fhPatch.r + cheekLPatch.r + cheekRPatch.r) / 3;
+            const meanG = (fhPatch.g + cheekLPatch.g + cheekRPatch.g) / 3;
+            const skinRedGreen = meanR / (meanG + 1e-4);
+
+            bio.skinFlushPct = Math.max(0, ((skinRedGreen - baseline.skinRedGreenRatio) / baseline.skinRedGreenRatio) * 100);
+
+            // =========================================================================
+            // 5. 3D PNP SKULL MATRIX CRANIAL KINEMATICS & AFFIRMATIVE HEAD NODS
+            // =========================================================================
+            const geomRoll = Math.atan2((lms[263].y - lms[33].y) * h, (lms[263].x - lms[33].x) * w) * (180 / Math.PI);
+            const geomPitch = Math.atan2((lms[152].z - lms[10].z) * w, (lms[152].y - lms[10].y) * h) * (180 / Math.PI) + 10.0;
+            const geomYaw = Math.atan2((lms[454].z - lms[234].z) * w, (lms[454].x - lms[234].x) * w) * (180 / Math.PI);
+
+            let rawRoll = geomRoll;
+            let rawPitch = geomPitch;
+            let rawYaw = geomYaw;
+
+            if (faceRes.facialTransformationMatrixes && faceRes.facialTransformationMatrixes.length > 0) {
+                const matAngles = extractMatrixEuler(faceRes.facialTransformationMatrixes[0].data);
+                rawRoll = (matAngles.roll * 0.70) + (geomRoll * 0.30);
+                rawPitch = (matAngles.pitch * 0.70) + (geomPitch * 0.30);
+                rawYaw = (matAngles.yaw * 0.75) + (geomYaw * 0.25);
+            }
+
+            const interCanthalDist = dist3D(lms[133], lms[362], w, h) + 1e-4;
+            const alarWidth = dist3D(lms[129], lms[358], w, h);
+            const currentAlarRatio = alarWidth / interCanthalDist;
+
+            // Collect open-eye EAR samples and auto-lock robust neutral baseline
+            if (!baseline.calibrated) {
+                if (rawEarAvg > 0.18) baseline.earSamples.push(rawEarAvg);
+                if (baseline.earSamples.length >= 15) {
+                    const sortedEar = [...baseline.earSamples].sort((a, b) => a - b);
+                    const p75Ear = sortedEar[Math.floor(sortedEar.length * 0.75)];
+                    baseline.roll = rawRoll;
+                    baseline.pitch = rawPitch;
+                    baseline.yaw = rawYaw;
+                    baseline.earOpen = Math.min(0.36, Math.max(0.24, p75Ear));
+                    baseline.browDistRatio = browDistRatio;
+                    baseline.mouthWidthRatio = mouthWidthRatio;
+                    baseline.alarRatio = currentAlarRatio;
+                    baseline.skinRedGreenRatio = skinRedGreen;
+                    baseline.scleraRedGreenRatio = scleraRG;
+                    baseline.calibrated = true;
+                }
+            }
+
+            bio.roll = bio.roll * 0.65 + (rawRoll - baseline.roll) * 0.35;
+            bio.pitch = bio.pitch * 0.65 + (rawPitch - baseline.pitch) * 0.35;
+            bio.yaw = bio.yaw * 0.65 + (rawYaw - baseline.yaw) * 0.35;
+            bio.earSymmetry = Math.abs((lms[234].y - lms[454].y) * 100);
+
+            // Affirmative Head Nod Detector
+            pitchHistory.push(bio.pitch);
+            if (pitchHistory.length > 24) pitchHistory.shift();
+            if (pitchHistory.length === 24 && (now - lastNodMs > 1500)) {
+                const minP = Math.min(...pitchHistory);
+                const maxP = Math.max(...pitchHistory);
+                if ((maxP - minP) >= 4.8 && (maxP - minP) <= 22.0 && Math.abs(bio.yaw) < 12.0) {
+                    nodCount++;
+                    lastNodMs = now;
+                    playEventChime(660, 880, 0.12);
+                }
+            }
+
+            const tiltLimit = 5.5;
+            const isTilted = Math.abs(bio.roll) >= tiltLimit;
+            const isPitched = !noteTakingMode && Math.abs(bio.pitch) >= (tiltLimit + 1.5);
+            const isYawed = !noteTakingMode && Math.abs(bio.yaw) >= 14.0;
+
+            if (!isTilted && !isPitched) uprightFrames++;
+            if (!isYawed && !eyesCurrentlyShut) {
+                attentiveFrames++;
+                isDrifting = false;
+            } else if (isYawed && !isDrifting) {
+                gazeDriftEvents++;
+                isDrifting = true;
+            }
+
+            const effectiveTiltDeg = Math.min(60, Math.hypot(bio.roll, Math.max(0, bio.pitch)));
+            bio.cervicalKg = 5.0 + 0.42 * effectiveTiltDeg - 0.0025 * Math.pow(effectiveTiltDeg, 2);
+
+            // =========================================================================
+            // 6. NOSE & LIPS FACS ACTION UNITS
+            // =========================================================================
+            const alarDeltaPct = Math.max(0, ((currentAlarRatio - baseline.alarRatio) / Math.max(0.4, baseline.alarRatio)) * 100 - 6.0);
+            bio.au38_nostrilFlare = bio.au38_nostrilFlare * 0.7 + Math.min(100, alarDeltaPct * 4.5) * 0.3;
+
+            bio.au9_noseWrinkle = (((blends["noseSneerLeft"] || 0) + (blends["noseSneerRight"] || 0)) * 50);
+            bio.au15_frown = (((blends["mouthFrownLeft"] || 0) + (blends["mouthFrownRight"] || 0)) * 50);
+            bio.au17_chinRaise = ((blends["mouthShrugLower"] || 0) * 100);
+            bio.au23_lipTight = (((blends["mouthPressLeft"] || 0) + (blends["mouthPressRight"] || 0) + (blends["mouthRollUpper"] || 0)) * 35) * smileDampener;
+            bio.au26_jawDrop = ((blends["jawOpen"] || 0) * 100);
+
+            // =========================================================================
+            // 7. HANDS & 42-JOINT KINESIC GRAPH
+            // =========================================================================
+            bio.handGesture = "Calm / Desk Focus";
+            let isTearWipe = false, isTemplePress = false, isChinRest = false;
+
+            if (handRes.landmarks && handRes.landmarks.length > 0) {
+                for (const hand of handRes.landmarks) {
+                    const indexTip = hand[8];
+                    const middleTip = hand[12];
+                    const wrist = hand[0];
+
+                    const vel = Math.hypot(wrist.x - bio.prevWristX, wrist.y - bio.prevWristY) * 100;
+                    bio.handVelocity = bio.handVelocity * 0.8 + vel * 0.2;
+                    bio.prevWristX = wrist.x;
+                    bio.prevWristY = wrist.y;
+
+                    const distToLeftEye = Math.hypot(indexTip.x - lms[159].x, indexTip.y - lms[159].y);
+                    const distToRightEye = Math.hypot(indexTip.x - lms[386].x, indexTip.y - lms[386].y);
+                    const distToForehead = Math.hypot(middleTip.x - lms[10].x, middleTip.y - lms[10].y);
+                    const distToTempleL = Math.hypot(middleTip.x - lms[54].x, middleTip.y - lms[54].y);
+                    const distToTempleR = Math.hypot(middleTip.x - lms[284].x, middleTip.y - lms[284].y);
+                    const distToChin = Math.hypot(wrist.x - lms[152].x, wrist.y - lms[152].y);
+
+                    if (distToLeftEye < 0.085 || distToRightEye < 0.085) {
+                        bio.handGesture = "Eye Rub / Tear Wipe";
+                        isTearWipe = true;
+                        if (frameCounter === 1) gestureCounts.eyeRub++;
+                    } else if (distToForehead < 0.11 || distToTempleL < 0.10 || distToTempleR < 0.10) {
+                        bio.handGesture = "Temple Stress Press";
+                        isTemplePress = true;
+                        if (frameCounter === 1) gestureCounts.templePress++;
+                    } else if (distToChin < 0.13 || Math.hypot(indexTip.x - lms[152].x, indexTip.y - lms[152].y) < 0.09) {
+                        bio.handGesture = "Chin Rest / Slump";
+                        isChinRest = true;
+                        if (frameCounter === 1) gestureCounts.chinRest++;
+                    } else if (bio.handVelocity > 3.2) {
+                        bio.handGesture = "Restless Fidgeting";
+                        if (frameCounter === 1) gestureCounts.fidget++;
+                    }
+
+                    // Render Hand Skeleton on HUD
+                    ctx.strokeStyle = "#4ade80";
+                    ctx.lineWidth = 1.8;
+                    const connections = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20]];
+                    for (const [s, e] of connections) {
+                        ctx.beginPath();
+                        ctx.moveTo(hand[s].x * w, hand[s].y * h);
+                        ctx.lineTo(hand[e].x * w, hand[e].y * h);
+                        ctx.stroke();
+                    }
+                    for (const pt of hand) {
+                        ctx.beginPath();
+                        ctx.arc(pt.x * w, pt.y * h, 3, 0, Math.PI * 2);
+                        ctx.fillStyle = "#34d399";
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // =========================================================================
+            // 8. MULTIMODAL AFFECTIVE TENSOR & DOMINANT CLASSIFIER
+            // =========================================================================
+            const cleanScleraRed = Math.max(0, bio.scleraRedPct - 6.0);
+            const cleanSkinFlush = Math.max(0, bio.skinFlushPct - 6.0);
+
+            const scoreCry = (
+                (cleanScleraRed * 2.2) +
+                (bio.au15_frown * 0.45) +
+                (bio.au17_chinRaise * 0.40) +
+                (isTearWipe ? 38 : 0)
+            );
+            const scoreAnger = (
+                (bio.au4_browLower * 0.65) +
+                (bio.au23_lipTight * 0.65) +
+                (bio.au9_noseWrinkle * 0.55) +
+                (bio.au38_nostrilFlare * 0.25) +
+                (cleanSkinFlush * 1.1)
+            );
+            const scoreStress = (
+                (Math.max(0, bio.stress - 5.0) * 0.95) +
+                (isTemplePress ? 35 : 0) +
+                (Math.max(0, bio.gazeJitter - 0.8) * 8.0)
+            );
+            const scoreSad = (
+                (bio.au15_frown * 0.70) +
+                (bio.au1_innerBrow * 0.35) +
+                (isChinRest ? 28 : 0) +
+                (Math.max(0, bio.pitch - 12.0) * 1.5)
+            );
+            const scoreFatigue = (
+                (bio.perclos * 2.2) +
+                (microSleepCount * 14) +
+                (yawnCount * 8) +
+                (prolongedClosure ? 25 : 0)
+            );
+            const negativeLoad = (scoreCry * 0.40) + (scoreAnger * 0.45) + (scoreStress * 0.40) + (scoreSad * 0.40) + (scoreFatigue * 0.50);
+            const attentionBonus = (!isYawed && !prolongedClosure) ? 20 : 0;
+            const scoreFlow = Math.max(8, 65 + attentionBonus + (bio.smile * 55) - negativeLoad);
+
+            const totalScore = scoreFlow + scoreStress + scoreAnger + scoreSad + scoreCry + scoreFatigue + 1e-4;
+            const pctFlow = (scoreFlow / totalScore) * 100;
+            const pctStress = (scoreStress / totalScore) * 100;
+            const pctAnger = (scoreAnger / totalScore) * 100;
+            const pctSad = (scoreSad / totalScore) * 100;
+            const pctCry = (scoreCry / totalScore) * 100;
+            const pctFatigue = (scoreFatigue / totalScore) * 100;
+
+            const emaA = 0.16;
+            const sFlow = bio.probs.flow * (1 - emaA) + pctFlow * emaA;
+            const sStress = bio.probs.stress * (1 - emaA) + pctStress * emaA;
+            const sAnger = bio.probs.anger * (1 - emaA) + pctAnger * emaA;
+            const sSad = bio.probs.sad * (1 - emaA) + pctSad * emaA;
+            const sCry = bio.probs.cry * (1 - emaA) + pctCry * emaA;
+            const sFatigue = bio.probs.fatigue * (1 - emaA) + pctFatigue * emaA;
+            const normSum = sFlow + sStress + sAnger + sSad + sCry + sFatigue + 1e-4;
+
+            bio.probs.flow = Math.round((sFlow / normSum) * 100);
+            bio.probs.stress = Math.round((sStress / normSum) * 100);
+            bio.probs.anger = Math.round((sAnger / normSum) * 100);
+            bio.probs.sad = Math.round((sSad / normSum) * 100);
+            bio.probs.cry = Math.round((sCry / normSum) * 100);
+            bio.probs.fatigue = Math.max(0, 100 - (bio.probs.flow + bio.probs.stress + bio.probs.anger + bio.probs.sad + bio.probs.cry));
+
+            // Determine Mood Label
+            let moodLabel = "Calm & Receptive";
+            let moodTagClass = "tag tag-slate";
+            if (isSmilingNow) {
+                moodLabel = "Positive & Joyful (Smiling)";
+                moodTagClass = "tag tag-emerald";
+            } else if (bio.browFurrow > 0.32) {
+                moodLabel = "Perplexed / High Concentration";
+                moodTagClass = "tag tag-amber";
+            } else if (bio.stress > 45) {
+                moodLabel = "Stressed / Muscle Tension";
+                moodTagClass = "tag tag-rose";
+            } else if (bio.browRaise > 0.26) {
+                moodLabel = "Curious & Absorbed";
+                moodTagClass = "tag tag-emerald";
+            } else if (microSleepCount > 0 || yawnCount >= 2) {
+                moodLabel = "Fatigued / Sleep Pressure";
+                moodTagClass = "tag tag-rose";
+            }
+
+            bio.dominantState = isSmilingNow ? "Positive Affect (Joyful Flow)" : (bio.probs.flow > 50 ? "Optimal Focused Flow State" : moodLabel);
+            bio.polyvagalState = isSmilingNow || bio.probs.flow > 50 ? "Ventral Vagal • Social Engagement" : (bio.probs.stress > 35 ? "Sympathetic Hyper-Arousal" : "Dorsal Vagal Shift");
+
+            // =========================================================================
+            // 9. DRAW SURGICAL 6-ORGAN HUD OVERLAY
+            // =========================================================================
+            // Eye Contours
+            const drawEyeLoop = (indices, isShut) => {
+                ctx.beginPath();
+                indices.forEach((idx, i) => {
+                    const x = lms[idx].x * w, y = lms[idx].y * h;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.strokeStyle = isShut ? "#ef4444" : "#10b981";
+                ctx.lineWidth = isShut ? 2.5 : 1.6;
+                ctx.stroke();
+            };
+            drawEyeLoop([33, 160, 158, 133, 153, 144], eyesCurrentlyShut);
+            drawEyeLoop([362, 385, 387, 263, 373, 380], eyesCurrentlyShut);
+
+            // Irises
+            [468, 473].forEach(idx => {
+                if (lms[idx]) {
+                    ctx.beginPath();
+                    ctx.arc(lms[idx].x * w, lms[idx].y * h, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = eyesCurrentlyShut ? "#ef4444" : "#34d399";
+                    ctx.fill();
+                }
+            });
+
+            // Cranial Horizon Line
+            ctx.beginPath();
+            ctx.moveTo(lms[234].x * w, lms[234].y * h);
+            ctx.lineTo(lms[454].x * w, lms[454].y * h);
+            ctx.strokeStyle = (isTilted || isPitched) ? "#f59e0b" : "rgba(16, 185, 129, 0.7)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Lip Contour
+            const lips_indices = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291];
+            ctx.beginPath();
+            lips_indices.forEach((idx, i) => {
+                const x = lms[idx].x * w, y = lms[idx].y * h;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+            ctx.strokeStyle = isSmilingNow ? "#34d399" : (bio.au23_lipTight > 20 ? "#f43f5e" : "#34d399");
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // =========================================================================
+            // 10. UPDATE LIVE TELEMETRY DOM
+            // =========================================================================
+            updateLiveTelemetryDOM(now, closedDurationMs, isSmilingNow, moodLabel, moodTagClass, isTilted, isPitched);
+
+            // Snapshot history every ~1 second
+            if (frameCounter === 1) {
+                sessionHistory.push({
+                    sec: sessionSeconds,
+                    flow: bio.probs.flow,
+                    stress: bio.probs.stress,
+                    anger: bio.probs.anger,
+                    distress: bio.probs.sad + bio.probs.cry,
+                    cervicalKg: bio.cervicalKg,
+                    microSleeps: microSleepCount,
+                    yawns: yawnCount
+                });
+            }
+        }
+
+        requestAnimationFrame(processStudioFrame);
+    }
+
+    function updateLiveTelemetryDOM(now, closedDurationMs, isSmilingNow, moodLabel, moodTagClass, isTilted, isPitched) {
+        // Banner text & alerts
+        const banner = document.getElementById("liveBanner");
+        const bannerText = document.getElementById("liveBannerText");
+        banner.className = "hud-state-banner";
+
+        if (closedDurationMs >= 2000) {
+            banner.className = "hud-state-banner banner-danger";
+            bannerText.innerText = `ALERT: 2.0s Micro-Sleep Logged (${(closedDurationMs/1000).toFixed(2)}s) • Total: ${microSleepCount}${nudgesEnabled ? " • Tip: Take a 20s eye break" : ""}`;
+        } else if (yawnLatched) {
+            banner.className = "hud-state-banner banner-warn";
+            bannerText.innerText = `YAWN DETECTED (+1): Total Yawns: ${yawnCount}${nudgesEnabled ? " • Tip: Sip water & sit tall" : ""}`;
+        } else if (isTilted || isPitched) {
+            banner.className = "hud-state-banner banner-warn";
+            bannerText.innerText = `POSTURE ALERT: Tilt ${bio.roll.toFixed(1)}° | Nod ${bio.pitch.toFixed(1)}° — Neck Load: ${bio.cervicalKg.toFixed(1)} kg${nudgesEnabled ? " • Tip: Raise screen height" : ""}`;
+        } else if (isSmilingNow) {
+            bannerText.innerText = `Positive Mood (Smiling) — Stress: ${Math.round(bio.stress)}%`;
+        } else {
+            bannerText.innerText = `${bio.dominantState}`;
+        }
+
+        document.getElementById("liveHandTag").innerText = `Hands: ${bio.handGesture}`;
+        updateMiniHud(totalFrames > 0 ? (attentiveFrames / totalFrames) * 100 : 100);
+
+        // Alertness & Fatigue card
+        document.getElementById("closedMsVal").innerText = `${(closedDurationMs / 1000).toFixed(2)} s`;
+        document.getElementById("earLiveSub").innerText = `Openness: ${bio.ear.toFixed(2)}`;
+        document.getElementById("microSleepVal").innerText = microSleepCount;
+        document.getElementById("blinkSub").innerText = `Blinks: ${blinkCount}`;
+        document.getElementById("yawnCountVal").innerText = yawnCount;
+        document.getElementById("yawnHoldSub").innerText = yawnLatched ? "Yawn Counted (+1)!" : `Hold: ${yawnStartMs ? Math.min(0.8, (now - yawnStartMs)/1000).toFixed(1) : "0.0"}s / 0.8s`;
+
+        // Smoothed progress bar state (prevents 60 FPS micro-jitter)
+        if (!window._nfSmoothBars) {
+            window._nfSmoothBars = { eye: 0, yawn: 0, Flow: 74, Stress: 10, Anger: 4, Sad: 4, Cry: 2, Fatigue: 6, lastDraw: 0 };
+        }
+        const sb = window._nfSmoothBars;
+        const targetEye = isEyeClosed ? Math.min(100, (closedDurationMs / 2000) * 100) : Math.min(100, bio.perclos * 2);
+        const targetYawn = Math.min(100, yawnSignal * 100);
+        sb.eye = sb.eye * 0.72 + targetEye * 0.28;
+        sb.yawn = sb.yawn * 0.72 + targetYawn * 0.28;
+        const rawMap = [["Flow", bio.probs.flow], ["Stress", bio.probs.stress], ["Anger", bio.probs.anger], ["Sad", bio.probs.sad], ["Cry", bio.probs.cry], ["Fatigue", bio.probs.fatigue]];
+        for (const [k, v] of rawMap) {
+            sb[k] = sb[k] * 0.82 + v * 0.18;
+        }
+
+        const eyeBar = document.getElementById("eyeBar");
+        eyeBar.style.background = closedDurationMs >= 2000 ? "#d9f99d" : (isEyeClosed ? "#a3e635" : "#34d399");
+        document.getElementById("eyeClosurePctTxt").innerText = `${(closedDurationMs / 1000).toFixed(2)}s / 2.00s`;
+
+        if (now - sb.lastDraw >= 90) {
+            sb.lastDraw = now;
+            eyeBar.style.width = `${Math.round(sb.eye)}%`;
+            const yawnPct = Math.round(sb.yawn);
+            document.getElementById("yawnMeterTxt").innerText = `${yawnPct}%`;
+            document.getElementById("yawnBar").style.width = `${yawnPct}%`;
+            for (const [k] of rawMap) {
+                const sv = Math.round(sb[k]);
+                document.getElementById(`prob${k}Txt`).innerText = `${sv}%`;
+                document.getElementById(`prob${k}Bar`).style.width = `${sv}%`;
+            }
+        }
+
+        const eyeBadge = document.getElementById("eyeStateBadge");
+        if (closedDurationMs >= 2000) {
+            eyeBadge.className = "tag tag-rose";
+            eyeBadge.innerText = "2.0s MICRO-SLEEP LOGGED";
+        } else if (isEyeClosed) {
+            eyeBadge.className = "tag tag-amber";
+            eyeBadge.innerText = `EYES SHUT (${(closedDurationMs/1000).toFixed(1)}s)`;
+        } else {
+            eyeBadge.className = "tag tag-emerald";
+            eyeBadge.innerText = "EYES OPEN & ALERT";
+        }
+
+        // Affect & Decoupled Stress card
+        const moodBadge = document.getElementById("moodStateBadge");
+        moodBadge.className = moodTagClass;
+        moodBadge.innerText = moodLabel;
+        document.getElementById("smileVal").innerText = `${Math.round(bio.smile * 100)}%`;
+        document.getElementById("smileLockSub").innerText = isSmilingNow ? "Smile Active" : "Neutral";
+        document.getElementById("browStressVal").innerText = `${Math.round(bio.browFurrow * 100)}%`;
+        document.getElementById("jawSub").innerText = `Jaw: ${Math.round(bio.jawTension * 100)}%`;
+        document.getElementById("stressIndexVal").innerText = `${Math.round(bio.stress)}%`;
+
+        // 4 Body & Focus Signal Cards
+        document.getElementById("eyeMetricMain").innerText = `${bio.gazeJitter < 2.0 ? "Steady" : "Shifting"} • ${bio.perclos.toFixed(0)}% closed`;
+        document.getElementById("eyeMetricSub").innerText = `Strain: +${bio.scleraRedPct.toFixed(1)}%`;
+
+        document.getElementById("earMetricMain").innerText = `${(Math.abs(bio.roll) > 12 || Math.abs(bio.pitch) > 15) ? "Tilted" : "Upright"} • ${bio.cervicalKg.toFixed(1)} kg`;
+        document.getElementById("earMetricSub").innerText = `Tilt ${bio.roll.toFixed(1)}°`;
+
+        document.getElementById("lipMetricMain").innerText = bio.au12_smile > 20 ? `Smiling (${Math.round(bio.au12_smile)}%)` : (bio.au23_lipTight > 20 ? `Tense (${Math.round(bio.au23_lipTight)}%)` : "Relaxed");
+        document.getElementById("lipMetricSub").innerText = `Frown: ${Math.round(bio.au15_frown)}%`;
+
+        document.getElementById("handMetricMain").innerText = bio.handGesture;
+        document.getElementById("handMetricSub").innerText = `Eye Rubs: ${gestureCounts.eyeRub} • Temples: ${gestureCounts.templePress} • Chin: ${gestureCounts.chinRest}`;
+    }
+
+    // =========================================================================
+    // STEP 3: DEEP CLINICAL REPORT CARD BUILDER
+    // =========================================================================
+    function buildClinicalReport() {
+        const durationStr = `${Math.floor(sessionSeconds / 60)}m ${sessionSeconds % 60}s`;
+        document.getElementById("repStudentName").innerText = studentProfile.name;
+        document.getElementById("repSessionMeta").innerText = `${studentProfile.id} • ${durationStr}`;
+
+        if (sessionHistory.length === 0) {
+            sessionHistory.push({
+                sec: Math.max(1, sessionSeconds),
+                flow: bio.probs.flow,
+                stress: bio.probs.stress,
+                anger: bio.probs.anger,
+                distress: bio.probs.sad + bio.probs.cry,
+                cervicalKg: bio.cervicalKg,
+                microSleeps: microSleepCount,
+                yawns: yawnCount
+            });
+        }
+
+        const n = sessionHistory.length;
+        const avgFlow = Math.round(sessionHistory.reduce((s, x) => s + x.flow, 0) / n);
+        const avgStress = Math.round(sessionHistory.reduce((s, x) => s + x.stress, 0) / n);
+        const avgCervical = (sessionHistory.reduce((s, x) => s + x.cervicalKg, 0) / n).toFixed(1);
+
+        const uprightRatio = totalFrames > 0 ? (uprightFrames / totalFrames) * 100 : 100;
+        const onTaskRatio = totalFrames > 0 ? (attentiveFrames / totalFrames) * 100 : 100;
+
+        // 6 CLINICAL & PSYCHOLOGICAL DOMAINS
+        const scoreD1 = Math.round(Math.max(10, Math.min(100, 100 - bio.stress)));
+        const scoreD2 = Math.round(Math.max(25, Math.min(100, 88 + (bio.smile * 16) - (bio.browFurrow * 34) - (bio.au15_frown * 0.24))));
+        const scoreD3 = Math.round(Math.max(15, Math.min(100, (onTaskRatio * 0.86) + Math.max(0, 14 - Math.abs(bio.yaw)) - (gazeDriftEvents * 1.5))));
+        const scoreD4 = Math.round(Math.max(20, Math.min(100, 85 + Math.min(12, nodCount * 3) + (bio.browRaise * 10) - (bio.browFurrow * 30) - (microSleepCount * 8))));
+        const scoreD5 = Math.round(Math.max(15, Math.min(100, (uprightRatio * 0.72) + Math.max(0, 28 - Math.hypot(bio.roll, bio.pitch) * 1.4))));
+        const scoreD6 = Math.round(Math.max(10, Math.min(100, 98 - (bio.perclos * 1.6) - (microSleepCount * 14) - (yawnCount * 6))));
+
+        const overallScore = Math.round(
+            (scoreD1 * 0.14) +
+            (scoreD2 * 0.14) +
+            (scoreD3 * 0.24) +
+            (scoreD4 * 0.18) +
+            (scoreD5 * 0.12) +
+            (scoreD6 * 0.18)
+        );
+
+        // Update Overall Score Ring & Verdict
+        document.getElementById("repOverallScoreNum").innerText = overallScore;
+        const scoreRing = document.getElementById("repScoreRing");
+        const verdictTitle = document.getElementById("repVerdictTitle");
+        const ringCircumference = 226.19;
+        scoreRing.style.strokeDashoffset = (ringCircumference * (1 - overallScore / 100)).toFixed(2);
+
+        let grade = overallScore >= 90 ? "A+" : (overallScore >= 80 ? "A" : (overallScore >= 70 ? "B" : (overallScore >= 60 ? "C" : "D")));
+        if (overallScore >= 78 && microSleepCount === 0) {
+            scoreRing.style.stroke = "#10b981";
+            verdictTitle.style.color = "#34d399";
+            verdictTitle.innerText = `STRONG LECTURE FOCUS • GRADE ${grade}`;
+        } else if (overallScore >= 58) {
+            scoreRing.style.stroke = "#a3e635";
+            verdictTitle.style.color = "#bef264";
+            verdictTitle.innerText = `MODERATE FOCUS DRIFT • GRADE ${grade}`;
+        } else {
+            scoreRing.style.stroke = "#84cc16";
+            verdictTitle.style.color = "#d9f99d";
+            verdictTitle.innerText = `HIGH FATIGUE / ZONE-OUT • GRADE ${grade}`;
+        }
+
+        document.getElementById("repDomEmotion").innerText = bio.dominantState;
+
+        // Summary Strip
+        document.getElementById("stripPerclos").innerText = `${bio.perclos.toFixed(1)}%`;
+        document.getElementById("stripMs").innerText = microSleepCount;
+        document.getElementById("stripYawns").innerText = yawnCount;
+        document.getElementById("stripBlinks").innerText = blinkCount;
+        document.getElementById("stripSpine").innerText = `${avgCervical} kg`;
+        document.getElementById("stripGaze").innerText = `${Math.round(onTaskRatio)}%`;
+
+        // Domain 1
+        document.getElementById("d1Score").innerText = `${scoreD1} / 100`;
+        document.getElementById("d1Bar").style.width = `${scoreD1}%`;
+        document.getElementById("d1Badge").innerText = bio.stress < 20 ? "RELAXED" : (bio.stress < 45 ? "MODERATE STRAIN" : "HIGH STRESS");
+        document.getElementById("d1Badge").className = bio.stress < 20 ? "tag tag-emerald" : (bio.stress < 45 ? "tag tag-amber" : "tag tag-rose");
+        document.getElementById("d1Meta").innerText = `Stress: ${Math.round(bio.stress)}% • Brow: ${Math.round(bio.browFurrow * 100)}% • Jaw: ${Math.round(bio.jawTension * 100)}%`;
+
+        // Domain 2
+        document.getElementById("d2Score").innerText = `${scoreD2} / 100`;
+        document.getElementById("d2Bar").style.width = `${scoreD2}%`;
+        document.getElementById("d2Badge").innerText = bio.smile > 0.18 ? "JOYFUL / SMILING" : "CALM & RECEPTIVE";
+        document.getElementById("d2Badge").className = bio.smile > 0.18 ? "tag tag-emerald" : "tag tag-slate";
+        document.getElementById("d2Meta").innerText = `${bio.dominantState} • Smile: ${Math.round(bio.smile * 100)}%`;
+
+        // Domain 3
+        document.getElementById("d3Score").innerText = `${scoreD3} / 100`;
+        document.getElementById("d3Bar").style.width = `${scoreD3}%`;
+        document.getElementById("d3Badge").innerText = scoreD3 >= 80 ? "FOCUSED ON TASK" : "GAZE DRIFTING";
+        document.getElementById("d3Badge").className = scoreD3 >= 80 ? "tag tag-emerald" : "tag tag-amber";
+        document.getElementById("d3Meta").innerText = `On-Task: ${onTaskRatio.toFixed(1)}% • Drifts: ${gazeDriftEvents}`;
+
+        // Domain 4
+        document.getElementById("d4Score").innerText = `${scoreD4} / 100`;
+        document.getElementById("d4Bar").style.width = `${scoreD4}%`;
+        document.getElementById("d4Badge").innerText = bio.browFurrow > 0.32 ? "NEEDS CLARIFICATION" : "HIGH ABSORPTION";
+        document.getElementById("d4Badge").className = bio.browFurrow > 0.32 ? "tag tag-amber" : "tag tag-emerald";
+        document.getElementById("d4Meta").innerText = `Nods: ${nodCount} • Perplexity: ${Math.round(bio.browFurrow * 100)}%`;
+
+        // Domain 5
+        document.getElementById("d5Score").innerText = `${scoreD5} / 100`;
+        document.getElementById("d5Bar").style.width = `${scoreD5}%`;
+        document.getElementById("d5Badge").innerText = scoreD5 >= 80 ? "OPTIMAL" : "HEAD TILTED";
+        document.getElementById("d5Badge").className = scoreD5 >= 80 ? "tag tag-emerald" : "tag tag-amber";
+        document.getElementById("d5Meta").innerText = `Neck Load: ${avgCervical} kg • Upright: ${uprightRatio.toFixed(1)}%`;
+
+        // Domain 6
+        document.getElementById("d6Score").innerText = `${scoreD6} / 100`;
+        document.getElementById("d6Bar").style.width = `${scoreD6}%`;
+        document.getElementById("d6Badge").innerText = (microSleepCount > 0 || yawnCount >= 2) ? "FATIGUE DETECTED" : "PEAK VIGILANCE";
+        document.getElementById("d6Badge").className = (microSleepCount > 0 || yawnCount >= 2) ? "tag tag-rose" : "tag tag-emerald";
+        document.getElementById("d6Meta").innerText = `Closure: ${bio.perclos.toFixed(1)}% • Micro-Sleeps: ${microSleepCount} • Yawns: ${yawnCount}`;
+
+        // Highlight bottleneck domains (< 75) so weak areas stand out immediately
+        const domainScores = [scoreD1, scoreD2, scoreD3, scoreD4, scoreD5, scoreD6];
+        document.querySelectorAll("#step3View .domain-card").forEach((card, idx) => {
+            card.classList.toggle("is-bottleneck", (domainScores[idx] || 100) < 75);
+        });
+
+        // Expandable Sensor Details
+        document.getElementById("repOrganEyes").innerText = `Openness: ${bio.ear.toFixed(2)} • Closure: ${bio.perclos.toFixed(1)}% • Gaze: ${bio.gazeJitter < 2.0 ? "Steady" : "Active"} • Micro-sleeps: ${microSleepCount}.`;
+        document.getElementById("repOrganEars").innerText = `Tilt ${bio.roll.toFixed(1)}°, Nod ${bio.pitch.toFixed(1)}°, Turn ${bio.yaw.toFixed(1)}° • Avg Neck Load: ${avgCervical} kg.`;
+        document.getElementById("repOrganLips").innerText = `Smile ${Math.round(bio.au12_smile)}%, Frown ${Math.round(bio.au15_frown)}%, Lip Tightness ${Math.round(bio.au23_lipTight)}%.`;
+        document.getElementById("repOrganHands").innerText = `${gestureCounts.eyeRub} Eye Rubs, ${gestureCounts.templePress} Temple Presses, ${gestureCounts.chinRest} Chin Rests, ${gestureCounts.fidget} Fidgets.`;
+
+        // Post-Lecture Self-Insight & Timestamped Rewatch Recommendation
+        const fmtSec = (s) => `${Math.floor(s / 60)}m ${s % 60}s`;
+        let peakFocusPt = sessionHistory[0];
+        let dropOffPt = sessionHistory[0];
+        let maxLoad = -1;
+        for (const pt of sessionHistory) {
+            if (pt.flow >= peakFocusPt.flow) peakFocusPt = pt;
+            const load = pt.stress + pt.anger + pt.distress;
+            if (load >= maxLoad) { maxLoad = load; dropOffPt = pt; }
+        }
+        const timestampSummary = `Peak Focus: ${fmtSec(peakFocusPt.sec)} (${peakFocusPt.flow}%) • Rewatch Suggested Around: ${fmtSec(dropOffPt.sec)}.`;
+
+        const condNameEl = document.getElementById("aiConditionName");
+        const condBadgeEl = document.getElementById("aiConditionBadge");
+        const adviceEl = document.getElementById("teacherAdviceTxt");
+
+        // Local immediate fallback while querying live Python GradientBoostingRegressor
+        let localCond = "Optimal Cognitive Flow & Healthy Ergonomics";
+        let localAdvice = `Steady Lecture Focus (${overallScore}/100): ${Math.round(onTaskRatio)}% on-task gaze and ${avgCervical} kg average neck load. ${timestampSummary}`;
+        let localTag = "tag-emerald";
+        if (microSleepCount > 0 || yawnCount >= 2) {
+            localCond = "Acute Oculomotor Fatigue & Micro-Sleep Risk";
+            localTag = "tag-rose";
+            localAdvice = `Pause for a 2-3 minute standing break and 20-20-20 eye rest — CV logged ${microSleepCount} micro-sleep(s) and ${yawnCount} yawn(s). ${timestampSummary}`;
+        } else if (parseFloat(avgCervical) >= 11.0) {
+            localCond = "Cervical Spine Tech-Neck Strain";
+            localTag = "tag-amber";
+            localAdvice = `Raise your screen to eye level and do 5 slow chin tucks — average neck load reached ${avgCervical} kg. ${timestampSummary}`;
+        } else if (bio.browFurrow > 0.32) {
+            localCond = "Elevated Cognitive Stress & Perplexity";
+            localTag = "tag-amber";
+            localAdvice = `Do 3 rounds of Box Breathing and review the tough concept slowly — CV detected ${Math.round(bio.browFurrow * 100)}% brow tension. ${timestampSummary}`;
+        } else if (scoreD3 < 75) {
+            localCond = "Visual Attentional Drift / Distraction";
+            localTag = "tag-amber";
+            localAdvice = `Switch to full-screen lecture mode — on-task gaze dropped to ${Math.round(onTaskRatio)}% (${gazeDriftEvents} drifts). ${timestampSummary}`;
+        }
+        condNameEl.innerText = `Condition: ${localCond}`;
+        condBadgeEl.className = `tag ${localTag}`;
+        condBadgeEl.innerText = "RUNNING ML MODEL...";
+        adviceEl.innerText = `${timestampSummary}`;
+
+        function renderImprovementPlan(items, gainPts) {
+            const listEl = document.getElementById("improvementPlanList");
+            const gainEl = document.getElementById("repGainPill");
+            if (gainEl) {
+                gainEl.innerText = gainPts > 0
+                    ? `+${gainPts} pts potential if top fixes applied`
+                    : "Peak readiness • Keep this setup";
+            }
+            if (listEl) {
+                listEl.innerHTML = items.slice(0, 2).map((item, i) => `
+                    <div class="improve-item">
+                        <div class="improve-top">
+                            <span>${i + 1}. ${item.domain}${item.potential_gain > 0 ? ` (+${item.potential_gain} pts)` : ""}</span>
+                            <span class="improve-targets">${item.current} → ${item.target}</span>
+                        </div>
+                        <div class="improve-step">${item.action}</div>
+                    </div>
+                `).join("");
+            }
+
+            // Populate Step 4 Dedicated Improvement Plan Page
+            const s4Meta = document.getElementById("step4Meta");
+            const s4Cur = document.getElementById("step4CurrentScore");
+            const s4Proj = document.getElementById("step4ProjectedScore");
+            const s4Fill = document.getElementById("step4ProjectionFill");
+            const s4PotFill = document.getElementById("step4PotentialFill");
+            const s4Sub = document.getElementById("step4ProjectionSub");
+            const s4Grid = document.getElementById("step4PlanGrid");
+            const s4Check = document.getElementById("step4Checklist");
+            const s4Badge = document.getElementById("step4DiagnosisBadge");
+            const s4Cadence = document.getElementById("step4BreakCadence");
+            const s4CadenceSub = document.getElementById("step4BreakReason");
+            const s4Rewatch = document.getElementById("step4RewatchTs");
+            const s4RewatchSub = document.getElementById("step4RewatchSub");
+
+            const projected = Math.min(100, overallScore + gainPts);
+            if (s4Meta) s4Meta.innerText = `${studentProfile.name} • ${studentProfile.id} • ${durationStr}`;
+            if (s4Cur) s4Cur.innerText = overallScore;
+            if (s4Proj) s4Proj.innerText = projected;
+            if (s4Fill) s4Fill.style.width = `${overallScore}%`;
+            if (s4PotFill) s4PotFill.style.width = `${projected}%`;
+            if (s4Badge) {
+                s4Badge.innerText = gainPts > 0 ? `+${gainPts} PTS POTENTIAL` : "PEAK FLOW";
+                s4Badge.className = gainPts > 0 ? "tag tag-amber" : "tag tag-emerald";
+            }
+
+            if (s4Cadence && s4CadenceSub) {
+                if (microSleepCount >= 1 || bio.perclos >= 14) {
+                    s4Cadence.innerText = "20m Focus • 4m Break";
+                    s4CadenceSub.innerText = "Short recovery intervals recommended to reset eye alertness and prevent micro-sleeps.";
+                } else if (parseFloat(avgCervical) >= 10.0 || overallScore < 75) {
+                    s4Cadence.innerText = "30m Focus • 5m Break";
+                    s4CadenceSub.innerText = "Stand and stretch every 30 minutes to relieve cervical spine load.";
+                } else {
+                    s4Cadence.innerText = "45m Focus • 5m Break";
+                    s4CadenceSub.innerText = "Strong stamina — maintain steady 45-minute deep-work blocks.";
+                }
+            }
+            if (s4Rewatch && s4RewatchSub) {
+                s4Rewatch.innerText = fmtSec(dropOffPt.sec);
+                s4RewatchSub.innerText = `Peak focus was at ${fmtSec(peakFocusPt.sec)}; strain/drift peaked around ${fmtSec(dropOffPt.sec)}.`;
+            }
+
+            if (s4Grid) {
+                s4Grid.innerHTML = items.map((item, i) => `
+                    <div class="plan-card-lg ${item.potential_gain > 0 ? "is-priority" : ""}">
+                        <div class="improve-top" style="font-size:14.5px;">
+                            <span>#${i + 1} • ${item.domain}</span>
+                            <span class="tag ${item.potential_gain > 0 ? "tag-amber" : "tag-emerald"}">${item.potential_gain > 0 ? `+${item.potential_gain} pts` : "Optimal"}</span>
+                        </div>
+                        <div class="plan-target-grid">
+                            <div class="plan-metric-box">
+                                <div class="plan-metric-lbl">Current</div>
+                                <div class="plan-metric-val">${item.current}</div>
+                            </div>
+                            <div class="plan-metric-box">
+                                <div class="plan-metric-lbl">Next-Session Target</div>
+                                <div class="plan-metric-val" style="color:#34d399;">${item.target}</div>
+                            </div>
+                        </div>
+                        <p style="font-size:13.5px; color:#d1fae5; line-height:1.55;">${item.action}</p>
+                    </div>
+                `).join("");
+            }
+
+            window.updateStep4Projection = function() {
+                if (!s4Check || !s4Fill) return;
+                let checkedGain = 0;
+                s4Check.querySelectorAll("input[type='checkbox']").forEach(cb => {
+                    if (cb.checked) checkedGain += Number(cb.dataset.gain || 0);
+                });
+                const liveCommitted = Math.min(100, overallScore + checkedGain);
+                s4Fill.style.width = `${liveCommitted}%`;
+                if (s4Sub) {
+                    s4Sub.innerText = gainPts > 0
+                        ? `Current: ${overallScore}/100 • Full Potential: ${projected}/100 • Committed via checklist: +${checkedGain} / +${gainPts} pts`
+                        : "Peak readiness achieved — maintain your current habits.";
+                }
+            };
+
+            if (s4Check) {
+                const checks = [
+                    ...items.map(it => ({ text: it.action, gain: it.potential_gain || 0 })),
+                    { text: `Rewatch the lecture segment around ${fmtSec(dropOffPt.sec)} if anything felt unclear.`, gain: 0 }
+                ];
+                s4Check.innerHTML = checks.map(c => `
+                    <label class="plan-check-item">
+                        <input type="checkbox" data-gain="${c.gain}" onchange="updateStep4Projection()">
+                        <span>${c.text}${c.gain > 0 ? ` <strong style="color:#34d399;">(+${c.gain} pts)</strong>` : ""}</span>
+                    </label>
+                `).join("");
+                window.updateStep4Projection();
+            }
+        }
+
+        const localPlan = [];
+        if (scoreD5 < 80) localPlan.push({ domain: "Posture & Neck", current: `${avgCervical} kg`, target: "< 7.0 kg", potential_gain: Math.round((100 - scoreD5) * 0.2), action: "Raise your screen to eye level and do 5 slow chin tucks." });
+        if (scoreD6 < 80) localPlan.push({ domain: "Alertness & Fatigue", current: `${bio.perclos.toFixed(1)}% closure`, target: "< 8%", potential_gain: Math.round((100 - scoreD6) * 0.25), action: "Take a 3-minute standing break and follow the 20-20-20 eye rule." });
+        if (scoreD3 < 80) localPlan.push({ domain: "Attention & Focus", current: `${Math.round(onTaskRatio)}% on-task`, target: "≥ 88%", potential_gain: Math.round((100 - scoreD3) * 0.25), action: "Use full-screen lecture mode or toggle Notes Mode when writing on paper." });
+        if (localPlan.length === 0) localPlan.push({ domain: "Sustained Flow", current: `${overallScore}/100`, target: "Maintain > 85", potential_gain: 0, action: "Great session! Take a 2-minute stretch every 40 minutes to stay fresh." });
+        renderImprovementPlan(localPlan.slice(0, 3), localPlan.reduce((s, x) => s + x.potential_gain, 0));
+
+        // Call real Python GradientBoostingRegressor + Clinical Diagnostics on /api/analyze
+        const cvPayload = {
+            study_minutes: Math.max(0.5, sessionSeconds / 60.0),
+            perclos_pct: bio.perclos,
+            head_tilt_deg: Math.hypot(bio.roll, bio.pitch),
+            yawn_count: yawnCount,
+            microsleep_count: microSleepCount,
+            head_yaw_deg: bio.yaw,
+            squint_score: bio.au7_lidTight / 100.0,
+            smile_score: bio.smile,
+            head_nod_count: nodCount,
+            cervical_load_kg: parseFloat(avgCervical),
+            on_task_pct: onTaskRatio,
+            gaze_drift_events: gazeDriftEvents,
+            brow_furrow: bio.browFurrow,
+            jaw_tension: bio.jawTension,
+            eye_rubs: gestureCounts.eyeRub,
+            temple_presses: gestureCounts.templePress,
+            drop_off_ts: fmtSec(dropOffPt.sec)
+        };
+
+        window._lastCvPayload = cvPayload;
+        const statusEl = document.getElementById("pilotFeedbackStatus");
+        if (statusEl) statusEl.innerText = "Optional • Zero video stored";
+
+        fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cvPayload)
+        })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error("API error")))
+        .then(ai => {
+            condNameEl.innerText = `Condition: ${ai.primary_condition}`;
+            condBadgeEl.innerText = `${ai.severity.toUpperCase()} • ML FATIGUE ${ai.ml_fatigue_score}% (R² ${ai.model_r2})`;
+            condBadgeEl.className = ai.severity === "Optimal" ? "tag tag-emerald" : (ai.severity === "High Risk" ? "tag tag-rose" : "tag tag-amber");
+            adviceEl.innerText = timestampSummary;
+            if (Array.isArray(ai.improvement_plan) && ai.improvement_plan.length > 0) {
+                renderImprovementPlan(ai.improvement_plan, ai.potential_score_gain || 0);
+            }
+        })
+        .catch(() => {
+            condBadgeEl.innerText = "LOCAL ANALYSIS";
+        });
+
+        drawTimelineChart();
+    }
+
+    window.submitPilotFeedback = function(rating) {
+        const statusEl = document.getElementById("pilotFeedbackStatus");
+        if (!window._lastCvPayload) return;
+        if (statusEl) statusEl.innerText = "Saving...";
+        fetch("/api/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...window._lastCvPayload, self_fatigue_rating: rating })
+        })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error("Save failed")))
+        .then(res => {
+            if (statusEl) statusEl.innerText = `Saved (${rating}/5) • ${res.file} #${res.total_rows}`;
+        })
+        .catch(() => {
+            if (statusEl) statusEl.innerText = "Could not reach local server";
+        });
+    };
+
+    function drawTimelineChart() {
+        const canvas = document.getElementById("timelineChartCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width;
+        const H = canvas.height;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 48, padR = 24, padT = 20, padB = 32;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        ctx.fillStyle = "rgba(7, 19, 13, 0.95)";
+        ctx.fillRect(0, 0, W, H);
+
+        // Grid Lines
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
+        ctx.lineWidth = 1;
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#5d8f79";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        [0, 25, 50, 75, 100].forEach(pct => {
+            const y = padT + plotH - (pct / 100) * plotH;
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(W - padR, y);
+            ctx.stroke();
+            ctx.fillText(`${pct}%`, padL - 8, y);
+        });
+
+        let data = sessionHistory.slice();
+        if (data.length < 2) {
+            const cur = data[0] || { flow: 74, stress: 10, anger: 4, distress: 4, sec: 1 };
+            data = [
+                { sec: 0, flow: Math.max(10, cur.flow - 8), stress: cur.stress + 4, anger: cur.anger, distress: cur.distress },
+                { sec: Math.max(1, cur.sec), flow: cur.flow, stress: cur.stress, anger: cur.anger, distress: cur.distress }
+            ];
+        }
+
+        const maxSec = Math.max(10, data[data.length - 1].sec);
+        const numTicks = 6;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let i = 0; i <= numTicks; i++) {
+            const secVal = Math.round((i / numTicks) * maxSec);
+            const x = padL + (i / numTicks) * plotW;
+            ctx.fillText(`${secVal}s`, x, H - padB + 8);
+        }
+
+        function getCoords(key) {
+            return data.map(d => ({
+                x: padL + (d.sec / maxSec) * plotW,
+                y: padT + plotH - (Math.min(100, Math.max(0, d[key])) / 100) * plotH
+            }));
+        }
+
+        const series = [
+            { key: "distress", color: "#4ade80" },
+            { key: "anger",    color: "#84cc16" },
+            { key: "stress",   color: "#a3e635" },
+            { key: "flow",     color: "#10b981" }
+        ];
+
+        series.forEach(s => {
+            const pts = getCoords(s.key);
+            if (pts.length < 2) return;
+
+            ctx.beginPath();
+            pts.forEach((pt, i) => {
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = s.key === "flow" ? 2.8 : 2.0;
+            ctx.shadowColor = s.color;
+            ctx.shadowBlur = 6;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const lastPt = pts[pts.length - 1];
+            ctx.beginPath();
+            ctx.arc(lastPt.x, lastPt.y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.fill();
+        });
+    }
+
+    // CSV Log Export
+    window.exportCsvLog = function() {
+        playMechanicalClick(920);
+        if (sessionHistory.length === 0) {
+            alert("Record at least a few seconds of live observation first.");
+            return;
+        }
+        const headers = ["Seconds", "Student", "Overall_Attentive_Score", "Flow_Pct", "Stress_Pct", "Anger_Pct", "Distress_Pct", "C7_Spine_Load_Kg", "MicroSleeps_2s", "Yawns"].join(",");
+        const rows = sessionHistory.map(h => [
+            h.sec,
+            `"${studentProfile.name}"`,
+            document.getElementById("repOverallScoreNum").innerText,
+            h.flow,
+            h.stress,
+            h.anger,
+            h.distress,
+            h.cervicalKg.toFixed(1),
+            h.microSleeps,
+            h.yawns
+        ].join(",")).join("\n");
+
+        const blob = new Blob([headers + "\n" + rows], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `prism_${studentProfile.name.toLowerCase().replace(/\s+/g, '_')}_dossier.csv`;
+        a.click();
+    };
+</script>
+</body>
+</html>
