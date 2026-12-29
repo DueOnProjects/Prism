@@ -1,0 +1,8 @@
+-r requirements.txt
+streamlit>=1.32.0
+opencv-python>=4.9.0
+mediapipe>=1.2.0
+plotly>=5.19.0
+scipy>=1.10.0
+streamlit-webrtc>=0.79.0
+av>=17.1.0

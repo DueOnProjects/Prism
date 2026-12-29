@@ -11,7 +11,13 @@ import analytics
 PORT = int(os.environ.get("PRISM_PORT", "8090"))
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 INDEX_FILE = os.path.join(DIRECTORY, "index.html")
-PILOT_CSV = os.path.join(DIRECTORY, "collected_pilot_data.csv")
+def _resolve_pilot_csv() -> str:
+    if os.environ.get("VERCEL") or not os.access(DIRECTORY, os.W_OK):
+        return os.path.join("/tmp", "collected_pilot_data.csv")
+    return os.path.join(DIRECTORY, "collected_pilot_data.csv")
+
+
+PILOT_CSV = _resolve_pilot_csv()
 PILOT_FIELDNAMES = [
     "timestamp", "study_minutes", "perclos_pct", "head_tilt_deg",
     "yawn_count", "microsleep_count", "cervical_load_kg",
@@ -127,6 +133,10 @@ class StudioHTTPHandler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, format, *args):
         sys.stdout.write("%s - - [%s] %s\n" % (self.client_address[0], self.log_date_time_string(), format % args))
+
+
+# Vercel Python entrypoint
+handler = StudioHTTPHandler
 
 
 def start_server(port: int = PORT):
